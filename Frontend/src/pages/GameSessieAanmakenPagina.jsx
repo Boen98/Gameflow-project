@@ -4,6 +4,8 @@ import { apiUrl } from "../account";
 
 export default function GameSessieAanmakenPagina() {
     const [aantalRondes, setAantalRondes] = useState(1);
+    const [gamesessieId, setGamesessieId] = useState(null); 
+    const [gestart, setGestart] = useState(false);
     const [foutmelding, setFoutmelding] = useState("");
     const [succesmelding, setSuccesmelding] = useState("");
 
@@ -57,10 +59,11 @@ export default function GameSessieAanmakenPagina() {
 
                 return;
             }
-
-            setSuccesmelding("De gamesessie is aangemaakt.");
+            const gamesessie = await antwoord.json();
+            setGamesessieId(gamesessie.id);
 
         } catch (fout) {
+            console.error(fout);
             if (fout instanceof RangeError) {
                 setFoutmelding("Een van de startdatums is ongeldig.");
             } else {
@@ -68,6 +71,24 @@ export default function GameSessieAanmakenPagina() {
             }
         }
     }
+
+    async function startGameSessie() {
+    setFoutmelding("");
+
+    const antwoord = await fetch(apiUrl + `/gamesessies/${gamesessieId}/start`, {
+        method: "POST",
+        credentials: "include"
+    });
+
+    if (!antwoord.ok) {
+        const fout = await antwoord.json().catch(() => null);
+        setFoutmelding(
+            typeof fout === "string" ? fout : "De gamesessie kon niet worden gestart."
+        );
+        return;
+    }
+    setGestart(true);
+}
 
     return (
         <main className="gamesessie-pagina">
@@ -178,9 +199,8 @@ export default function GameSessieAanmakenPagina() {
                     </div>
                 ))}
 
-                <button type="submit">
-                    Gamesessie aanmaken
-                </button>
+
+                <button type="submit" disabled = {gamesessieId !==null}> Gamesessie aanmaken </button>
 
                 {foutmelding && (
                     <p className="foutmelding" role="alert">
@@ -193,7 +213,21 @@ export default function GameSessieAanmakenPagina() {
                         {succesmelding}
                     </p>
                 )}
+
+                {/* Knop krijgt later een functie die hij oproept met setgamesessieId null en daarvoor een deletegamesessie endpoint*/}
+                {gamesessieId && !gestart &&(
+                <button type = "button" onClick={() => {setGamesessieId(null); setGestart(false);}}>Anuleer gamesessie</button>
+                )}
             </form>
+                
+
+     {gamesessieId && !gestart && (
+        <div className="GameSessie-start">
+            <p>GameSessie voor de teams: <strong>{gamesessieId}</strong></p>
+            <button type="button" onClick={startGameSessie}>Gamesessie starten </button>
+        </div>
+)}
+     {gestart && <p className="succesmelding-start" role="status">De gamesessie is gestart.</p>}
         </main>
     );
 }
