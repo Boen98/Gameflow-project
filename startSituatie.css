@@ -1,0 +1,244 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #111212;
+    color: #f2f2f2;
+}
+
+header {
+    background-color: #191a1b;
+    padding: 18px 7%;
+    border-bottom: 1px solid #333;
+}
+
+.logo {
+    color: white;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.container {
+    width: 86%;
+    max-width: 1050px;
+    margin: 45px auto;
+}
+
+.intro {
+    margin-bottom: 30px;
+}
+
+.intro small {
+    color: #d58b8f;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+h1 {
+    font-size: 34px;
+    margin: 12px 0;
+}
+
+.intro p {
+    color: #bdbdbd;
+    line-height: 1.6;
+    max-width: 700px;
+}
+
+.panel {
+    background-color: #191a1b;
+    border: 1px solid #303030;
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 22px;
+}
+
+h2 {
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.description {
+    color: #bbb;
+    line-height: 1.6;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.stat {
+    background-color: #242526;
+    padding: 17px;
+    border-radius: 8px;
+}
+
+.stat p {
+    color: #aaa;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+.stat strong {
+    font-size: 21px;
+}
+
+.goal-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.goal {
+    background-color: #242526;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.goal input,
+.choice input {
+    accent-color: #8e4146;
+    margin-top: 3px;
+    flex-shrink: 0;
+}
+
+.goal:hover,
+.choice:hover {
+    border-color: #8e4146;
+}
+
+.goal strong {
+    display: block;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.goal span {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.strategy-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+}
+
+.strategy {
+    background-color: #242526;
+    border: 1px solid #383838;
+    border-radius: 8px;
+    padding: 18px;
+}
+
+.strategy h3 {
+    font-size: 16px;
+    margin-bottom: 6px;
+}
+
+.strategy-description {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 14px;
+}
+
+.choices {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.choice {
+    background-color: #191a1b;
+    border: 1px solid #383838;
+    border-radius: 7px;
+    padding: 12px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.choice strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.choice span {
+    color: #aaa;
+    font-size: 12px;
+}
+
+.button {
+    display: inline-block;
+    background-color: #6f3035;
+    color: white;
+    padding: 13px 22px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+.button:hover {
+    background-color: #874047;
+}
+
+.note {
+    color: #999;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.error {
+    color: #e59a9e;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    padding: 25px;
+    font-size: 12px;
+}
+
+@media (max-width: 750px) {
+    header {
+        padding: 18px 7%;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .goal-list,
+    .choices {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+}

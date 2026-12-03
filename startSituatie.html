@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panda Restaurant Sim</title>
+    <link rel="stylesheet" href="startSituatie.css">
+</head>
+<body>
+
+    <header>
+        <div class="logo">PANDA RESTAURANT</div>
+    </header>
+
+    <main class="container">
+        <section class="intro">
+            <small>Restaurant simulatie</small>
+            <h1>Start jouw eigen restaurant</h1>
+            <p>
+                In deze simulatie ben jij de eigenaar van een restaurant.
+                Maak keuzes, houd je geld in de gaten en probeer jouw restaurant
+                zo succesvol mogelijk te maken.
+            </p>
+        </section>
+
+        <section class="panel">
+            <h2>Jouw startsituatie</h2>
+            <div class="stats">
+                <div class="stat">
+                    <p>Startsaldo</p>
+                    <strong>€ 10.000</strong>
+                </div>
+                <div class="stat">
+                    <p>Startschuld</p>
+                    <strong>€ 2.000</strong>
+                </div>
+                <div class="stat">
+                    <p>Locatie</p>
+                    <strong>Delft</strong>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Kies jouw doelen</h2>
+            <p class="description">Kies 3 doelen die je tijdens het spel wilt behalen.</p>
+
+            <div class="goal-list">
+                <label class="goal">
+                    <input type="checkbox" name="goals" value="customer-satisfaction">
+                    <div>
+                        <strong>Klanttevredenheid verhogen</strong>
+                        <span>Haal meer dan 90% klanttevredenheid.</span>
+                    </div>
+                </label>
+
+                <label class="goal">
+                    <input type="checkbox" name="goals" value="profit">
+                    <div>
+                        <strong>Winst maken</strong>
+                        <span>Maak minimaal € 5.000 winst.</span>
+                    </div>
+                </label>
+
+                <label class="goal">
+                    <input type="checkbox" name="goals" value="meals">
+                    <div>
+                        <strong>Veel maaltijden verkopen</strong>
+                        <span>Verkoop in totaal 500 maaltijden.</span>
+                    </div>
+                </label>
+
+                <label class="goal">
+                    <input type="checkbox" name="goals" value="debt">
+                    <div>
+                        <strong>Schulden afbetalen</strong>
+                        <span>Betaal alle openstaande schulden af.</span>
+                    </div>
+                </label>
+
+                <label class="goal">
+                    <input type="checkbox" name="goals" value="staff">
+                    <div>
+                        <strong>Personeel tevreden houden</strong>
+                        <span>Zorg voor tevreden medewerkers in je restaurant.</span>
+                    </div>
+                </label>
+
+                <label class="goal">
+                    <input type="checkbox" name="goals" value="reputation">
+                    <div>
+                        <strong>Bekend restaurant worden</strong>
+                        <span>Bouw een sterke reputatie op en word bekend in de stad.</span>
+                    </div>
+                </label>
+            </div>
+
+            <p class="note" id="goal-count">0 van de 3 doelen gekozen.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Kies jouw strategie</h2>
+            <p class="description">
+                Kies per onderdeel één optie. Je keuzes bepalen hoe je restaurant wordt gerund.
+            </p>
+
+            <div class="strategy-list">
+                <div class="strategy">
+                    <h3>1. Prijsniveau</h3>
+                    <p class="strategy-description">Bepaal hoeveel klanten gemiddeld voor een maaltijd betalen.</p>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="price" value="budget"><div><strong>Budget</strong><span>€ 18 · Meer vraag, lagere marge.</span></div></label>
+                        <label class="choice"><input type="radio" name="price" value="normal"><div><strong>Normaal</strong><span>€ 24 · Balans tussen vraag en marge.</span></div></label>
+                        <label class="choice"><input type="radio" name="price" value="premium"><div><strong>Premium</strong><span>€ 30 · Minder vraag, hogere marge.</span></div></label>
+                    </div>
+                </div>
+
+                <div class="strategy">
+                    <h3>2. Marketingbudget</h3>
+                    <p class="strategy-description">Bepaal hoeveel geld je uitgeeft om je restaurant bekend te maken.</p>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="marketing" value="low"><div><strong>Laag budget</strong><span>Weinig promotie en lagere kosten.</span></div></label>
+                        <label class="choice"><input type="radio" name="marketing" value="medium"><div><strong>Gemiddeld budget</strong><span>Regelmatige promotie voor je restaurant.</span></div></label>
+                        <label class="choice"><input type="radio" name="marketing" value="high"><div><strong>Hoog budget</strong><span>Veel promotie en een groter bereik.</span></div></label>
+                    </div>
+                </div>
+
+                <div class="strategy">
+                    <h3>3. Personeel</h3>
+                    <p class="strategy-description">Kies hoeveel personeel je wilt inzetten in je restaurant.</p>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="staff" value="few"><div><strong>Weinig personeel</strong><span>Lagere loonkosten, minder capaciteit.</span></div></label>
+                        <label class="choice"><input type="radio" name="staff" value="normal"><div><strong>Gemiddeld personeel</strong><span>Een normale bezetting en capaciteit.</span></div></label>
+                        <label class="choice"><input type="radio" name="staff" value="many"><div><strong>Veel personeel</strong><span>Meer capaciteit, maar hogere loonkosten.</span></div></label>
+                    </div>
+                </div>
+
+                <div class="strategy">
+                    <h3>4. Kwaliteit</h3>
+                    <p class="strategy-description">Bepaal de kwaliteit van de ingrediënten en de maaltijden.</p>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="quality" value="budget"><div><strong>Budget</strong><span>Goedkopere ingrediënten en lagere kosten.</span></div></label>
+                        <label class="choice"><input type="radio" name="quality" value="standard"><div><strong>Standard</strong><span>Normale kwaliteit en gemiddelde kosten.</span></div></label>
+                        <label class="choice"><input type="radio" name="quality" value="premium"><div><strong>Premium</strong><span>Betere kwaliteit en hogere kosten.</span></div></label>
+                    </div>
+                </div>
+
+                <div class="strategy">
+                    <h3>5. Investeringen</h3>
+                    <p class="strategy-description">Kies een investering die je restaurant op langere termijn kan helpen.</p>
+                    <div class="choices">
+                        <label class="choice"><input type="radio" name="investment" value="kitchen"><div><strong>Kitchen Upgrade</strong><span>Meer capaciteit in de keuken.</span></div></label>
+                        <label class="choice"><input type="radio" name="investment" value="interior"><div><strong>Interior Renovation</strong><span>Een beter interieur en hogere klanttevredenheid.</span></div></label>
+                        <label class="choice"><input type="radio" name="investment" value="energy"><div><strong>Energy Efficient Equipment</strong><span>Lagere energiekosten op langere termijn.</span></div></label>
+                    </div>
+                </div>
+            </div>
+
+            <p class="note">Per strategie kun je één keuze aanvinken.</p>
+        </section>
+
+        <section class="panel">
+            <h2>Klaar om te beginnen?</h2>
+            <p class="description">
+                Controleer je doelen en strategie voordat je de simulatie start.
+            </p>
+            <button class="button" id="start-button" type="button">Start simulatie</button>
+            <p class="error" id="error-message" aria-live="polite"></p>
+        </section>
+    </main>
+
+    <footer>
+        Panda Restaurant Sim · Leer ondernemen door te simuleren
+    </footer>
+
+    <script>
+        // maximaal 3 doelen
+        const goalCheckboxes = document.querySelectorAll('input[name="goals"]');
+        const goalCount = document.getElementById('goal-count');
+
+        function updateGoals() {
+            const selectedGoals = document.querySelectorAll('input[name="goals"]:checked');
+            const maximumReached = selectedGoals.length >= 3;
+
+            goalCheckboxes.forEach(function(checkbox) {
+                if (!checkbox.checked) {
+                    checkbox.disabled = maximumReached;
+                }
+            });
+
+            goalCount.textContent = selectedGoals.length + ' van de 3 doelen gekozen.';
+        }
+
+        goalCheckboxes.forEach(function(checkbox) {
+            checkbox.addEventListener('change', updateGoals);
+        });
+
+        // Startknop met keuze logica
+        const startButton = document.getElementById('start-button');
+        const errorMessage = document.getElementById('error-message');
+
+        startButton.addEventListener('click', function() {
+            const selectedGoals = document.querySelectorAll('input[name="goals"]:checked');
+            const selectedPrice = document.querySelector('input[name="price"]:checked');
+            const selectedMarketing = document.querySelector('input[name="marketing"]:checked');
+            const selectedStaff = document.querySelector('input[name="staff"]:checked');
+            const selectedQuality = document.querySelector('input[name="quality"]:checked');
+            const selectedInvestment = document.querySelector('input[name="investment"]:checked');
+
+            if (selectedGoals.length !== 3) {
+                errorMessage.textContent = 'Kies eerst precies 3 doelen.';
+                return;
+            }
+
+            if (!selectedPrice || !selectedMarketing || !selectedStaff ||
+                !selectedQuality || !selectedInvestment) {
+                errorMessage.textContent = 'Maak eerst een keuze bij alle 5 strategieën.';
+                return;
+            }
+
+            // Bewaard keuzes voor de game en future pages
+            const gameChoices = {
+                goals: Array.from(selectedGoals).map(function(goal) {
+                    return goal.value;
+                }),
+                price: selectedPrice.value,
+                marketing: selectedMarketing.value,
+                staff: selectedStaff.value,
+                quality: selectedQuality.value,
+                investment: selectedInvestment.value
+            };
+
+            sessionStorage.setItem('gameChoices', JSON.stringify(gameChoices));
+            window.location.href = 'nepgame.html';
+        });
+    </script>
+
+</body>
+</html>
