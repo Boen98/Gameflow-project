@@ -40,56 +40,62 @@
           <div class="vragen">
             <div class="blok doelgroepmix">
               <h3 class="bloktitel">doelgroep</h3>
-              <p class="blokuitleg">kies de doelgroep waar je park zich op richt</p>
-              <div class="dropdown">
-                <button type="button" class="doelgroepknop" id="doelgroepknop">
-                  Kies doelgroep
-                </button>
-                <div class="dropdownknoppen">
-                  <button type="button" class="levensfase" id="levensfase">
-                    Levensfase
-                  </button>
-                  <button type="button" class="lokaleklanten" id="lokaleklanten">
-                    Lokale klanten
-                  </button>
-                  <button type="button" class="rijkeklanten" id="rijkeklanten">
-                    Rijke klanten
-                  </button>
-                  <button type="button" class="stellen" id="stellen">
-                    Stellen
-                  </button>
-                </div>
-              </div>
+              <p class="blokuitleg">
+                kies de doelgroep waar je park zich op richt
+              </p>
             </div>
             <div class="blok entree">
               <h3 class="bloktitel">entree & horeca</h3>
-              <p class="blokuitleg">bepaal de entreeprijs en het budget voor horeca</p>
+              <p class="blokuitleg">
+                bepaal de entreeprijs en het budget voor horeca
+              </p>
               <div class="velden">
                 <label>
                   entreeprijs
                   <span class="invoer euro">
-                    <input type="number" id="entreeprijs" min="0" step="0.5" value="29.50" />
+                    <input
+                      type="number"
+                      id="entreeprijs"
+                      min="0"
+                      step="0.5"
+                      value="29.50"
+                    />
                   </span>
                 </label>
                 <label>
                   horecabudget
                   <span class="invoer euro">
-                    <input type="number" id="horeca" min="0" step="1000" value="20000" />
+                    <input
+                      type="number"
+                      id="horeca"
+                      min="0"
+                      step="1000"
+                      value="20000"
+                    />
                   </span>
                 </label>
               </div>
               <p class="info">
-                verwachte entree-inkomsten: <strong id="inkomsten">€ 737.500</strong>
+                verwachte entree-inkomsten:
+                <strong id="inkomsten">€ 737.500</strong>
               </p>
             </div>
             <div class="blok marketing">
               <h3 class="bloktitel">marketing</h3>
-              <p class="blokuitleg">kies het campagnebudget en verdeel het over de kanalen</p>
+              <p class="blokuitleg">
+                kies het campagnebudget en verdeel het over de kanalen
+              </p>
               <div class="velden">
                 <label>
                   campagnebudget
                   <span class="invoer euro">
-                    <input type="number" id="campagne" min="0" step="1000" value="45000" />
+                    <input
+                      type="number"
+                      id="campagne"
+                      min="0"
+                      step="1000"
+                      value="45000"
+                    />
                   </span>
                 </label>
               </div>
@@ -97,19 +103,40 @@
                 <label>
                   social media
                   <span class="invoer procent">
-                    <input type="number" class="kanaal" id="social" min="0" max="100" value="45" />
+                    <input
+                      type="number"
+                      class="kanaal"
+                      id="social"
+                      min="0"
+                      max="100"
+                      value="45"
+                    />
                   </span>
                 </label>
                 <label>
                   zoekmachines
                   <span class="invoer procent">
-                    <input type="number" class="kanaal" id="zoek" min="0" max="100" value="30" />
+                    <input
+                      type="number"
+                      class="kanaal"
+                      id="zoek"
+                      min="0"
+                      max="100"
+                      value="30"
+                    />
                   </span>
                 </label>
                 <label>
                   regionale media
                   <span class="invoer procent">
-                    <input type="number" class="kanaal" id="regionaal" min="0" max="100" value="25" />
+                    <input
+                      type="number"
+                      class="kanaal"
+                      id="regionaal"
+                      min="0"
+                      max="100"
+                      value="25"
+                    />
                   </span>
                 </label>
               </div>
@@ -122,36 +149,64 @@
             </div>
             <div class="blok personeel">
               <h3 class="bloktitel">personeel</h3>
-              <p class="blokuitleg">stel het aantal medewerkers in en bepaal het opleidingsbudget</p>
+              <p class="blokuitleg">
+                stel het aantal medewerkers in en bepaal het opleidingsbudget
+              </p>
               <div class="velden">
                 <label>
                   medewerkers
                   <span class="invoer">
-                    <input type="number" id="medewerkers" min="0" step="1" value="35" />
+                    <input
+                      type="number"
+                      id="medewerkers"
+                      min="0"
+                      step="1"
+                      value="35"
+                    />
                   </span>
                 </label>
                 <label>
                   opleidingsbudget
                   <span class="invoer euro">
-                    <input type="number" id="opleiding" min="0" step="1000" value="12000" />
+                    <input
+                      type="number"
+                      id="opleiding"
+                      min="0"
+                      step="1000"
+                      value="12000"
+                    />
                   </span>
                 </label>
               </div>
             </div>
             <div class="blok onderhoud">
               <h3 class="bloktitel">attracties & onderhoud</h3>
-              <p class="blokuitleg">investeer in nieuwe attracties en plan het onderhoud</p>
+              <p class="blokuitleg">
+                investeer in nieuwe attracties en plan het onderhoud
+              </p>
               <div class="velden">
                 <label>
                   nieuwe attractie
                   <span class="invoer euro">
-                    <input type="number" id="attractie" min="0" step="5000" value="180000" />
+                    <input
+                      type="number"
+                      id="attractie"
+                      min="0"
+                      step="5000"
+                      value="180000"
+                    />
                   </span>
                 </label>
                 <label>
                   onderhoud
                   <span class="invoer euro">
-                    <input type="number" id="onderhoudbudget" min="0" step="5000" value="65000" />
+                    <input
+                      type="number"
+                      id="onderhoudbudget"
+                      min="0"
+                      step="5000"
+                      value="65000"
+                    />
                   </span>
                 </label>
               </div>
@@ -171,8 +226,12 @@
                 <p class="lijstbedrag totaal" id="u-totaal">€ 322.000</p>
               </div>
               <div class="knoppen">
-                <button type="button" class="knop" id="opslaan">beslissingen opslaan</button>
-                <button type="button" class="knop hoofdknop" id="indienen">ronde indienen</button>
+                <button type="button" class="knop" id="opslaan">
+                  beslissingen opslaan
+                </button>
+                <button type="button" class="knop hoofdknop" id="indienen">
+                  ronde indienen
+                </button>
               </div>
             </div>
           </div>
