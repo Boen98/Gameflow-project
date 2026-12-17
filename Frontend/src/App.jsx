@@ -97,7 +97,7 @@ export default function App() {
         path="/speler"
         element={
           <BeschermdePagina key="speler" pad="/speler">
-            <JoinTeamPagina />
+            <Testpagina />
           </BeschermdePagina>
         }
       />

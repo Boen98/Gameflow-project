@@ -34,7 +34,8 @@ export default function JoinTeamPagina() {
 });
 
 if (!response.ok) {
-  setFoutmelding("Je kon niet aan dit team worden toegevoegd.");
+  const data = await response.json();
+  setFoutmelding(data);
   return;
 }
 
@@ -47,7 +48,7 @@ if (bestemming === "/join") {
   return;
 }
 
-navigate(bestemming, { replace: true });v
+navigate(bestemming, { replace: true });
     } catch (error) {
       setFoutmelding(error.message);
     }
@@ -72,7 +73,7 @@ navigate(bestemming, { replace: true });v
               placeholder="gamesessie"
               value={gamesessie}
               onChange={(event) => setGamesessie(event.target.value)}
-              maxLength={5}
+              maxLength={4}
             />
 
             <input
