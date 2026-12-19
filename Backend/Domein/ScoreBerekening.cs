@@ -18,8 +18,8 @@ public static class ScoreBerekening
     }
 
     public static decimal BezettingPunten(decimal bezetting)
-{
-    return 8m * Math.Max(0m, 1m - Math.Abs(bezetting - 0.90m) / 0.20m);
-}
-
+    {
+        var afwijking = Math.Abs(bezetting - ScoreNormen.BezettingIdeaal);
+        return ScoreNormen.BezettingMaxPunten * Math.Max(0m, 1m - afwijking / ScoreNormen.BezettingMarge);
+    }
 }

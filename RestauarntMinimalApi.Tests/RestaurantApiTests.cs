@@ -4,6 +4,34 @@ using Xunit;
 public class unitTests
 
 {
+    [Fact]
+    public void Punten_OpDeNorm_GeeftMaximum()
+    {
+        var punten = ScoreBerekening.Punten(100m, 100m, 12m);
+        Assert.Equal(12m, punten);
+    }
+
+    [Fact]
+    public void Punten_OnderDeNorm_GeeftEvenredigMinderPunten()
+    {
+        var punten = ScoreBerekening.Punten(25m, 100m, 12m);
+        Assert.Equal(3m, punten);
+    }
+
+    [Fact]
+    public void BezettingPunten_BijNegentigProcent_GeeftAchtPunten()
+    {
+        var punten = ScoreBerekening.BezettingPunten(0.90m);
+        Assert.Equal(8m, punten);
+    }
+
+    [Fact]
+    public void BezettingPunten_BijHonderdProcent_GeeftVierPunten()
+    {
+        var punten = ScoreBerekening.BezettingPunten(1.00m);
+        Assert.Equal(4m, punten);
+    }
+
             private class FakeTeamStore : ITeamStore
     {
         public List<Team> TeamsOmTerugTegeven { get; set; } = new List<Team>();
