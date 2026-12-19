@@ -11,6 +11,7 @@ public class GameFlowDb : IdentityDbContext<User>
     public DbSet<GameSessie> gameSessies {get; set;}
     public DbSet<Team> teams {get; set;} = null!;
     public DbSet<Ronde> rondes { get; set; } = null!;
+    public DbSet<Vraag> vragen { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +29,9 @@ public class GameFlowDb : IdentityDbContext<User>
          //zorgen dat rondes uniek zijn binnen een gamesessie, dus niet hetzelfde ronde nummer in dezelfde gamesessie
          modelBuilder.Entity<Ronde>() .HasIndex(r => new { r.GameSessieId, r.Nummer }) .IsUnique();
 
+         //zorgen dat vragen gekoppeld zijn aan een ronde, en dat de foreign key in de vraag tabel wordt gezet
+         modelBuilder.Entity<Vraag>() .Property(v => v.Min) .HasPrecision(18, 2);
+         modelBuilder.Entity<Vraag>() .Property(v => v.Max)  .HasPrecision(18, 2);
 
     }
 }
