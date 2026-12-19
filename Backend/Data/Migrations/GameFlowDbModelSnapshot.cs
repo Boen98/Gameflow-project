@@ -36,6 +36,9 @@ namespace RestauarntMinimalApi.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime?>("GestartOp")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("IngesteldeAantalSpelersPerTeam")
                         .HasColumnType("int");
 

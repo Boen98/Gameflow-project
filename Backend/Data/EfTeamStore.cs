@@ -114,11 +114,19 @@ public class EfTeamStore : ITeamStore
             return (false, "Je bent al een Lid van deze team");
         }
         var vrijLid = team.Leden.OrderBy(l => l.Id).FirstOrDefault();
-
+    
          if (vrijLid.UserID is not null)
         {
-        return (false, "Dit team is al gekoppeld aan een speler.");
+        return (false, "Dit team is al gekoppeld aan een andere speler.");
       }
+
+      var zitAlInTeam = await _db.teams.AnyAsync(t => t.GameSessieId == gameCode && t.Leden.Any(l => l.UserID == userId));
+
+        if (zitAlInTeam)
+        {
+        return (false, "Je zit al in een team van deze gamesessie.");
+        }
+
         vrijLid.UserID = userId;
         await _db.SaveChangesAsync();
 

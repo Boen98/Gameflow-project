@@ -1,4 +1,5 @@
 using System.Data.Common;
+using Microsoft.EntityFrameworkCore;
 
 public class EfGameSessieStore : IGameSessieStore
 
@@ -32,5 +33,17 @@ public async Task<GameSessie> PostGameSessie(int startSituatieTijd,int aantalIng
         _db.gameSessies.Add(newGameSessie);
         await _db.SaveChangesAsync();
         return newGameSessie;
+    }
+    public async Task<GameSessie?> GetGameSessie(int gameSessieId)
+    {
+         return await _db.gameSessies.FirstOrDefaultAsync(gamesessie => gamesessie.GameSessieId == gameSessieId);
+    }
+    public async Task<GameSessie> StartGameSessie(GameSessie gameSessie)
+    {
+        gameSessie.GameStatus = "gestart";
+        gameSessie.GestartOp = DateTime.UtcNow;
+        await _db.SaveChangesAsync();
+
+        return gameSessie;
     }
 }
