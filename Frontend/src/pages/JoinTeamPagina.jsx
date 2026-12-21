@@ -14,40 +14,34 @@ export default function JoinTeamPagina() {
     event.preventDefault();
 
     if (
-      !Number.isInteger(Number(gamesessie)) ||
+      !Number.isInteger(Number(gamesessie)) || Number(gamesessie) <= 0 ||
       teamcode.length !== 4
     ) {
       return;
     }
 
     try {
-     const response = await fetch(apiUrl + "/teams/join", {
-     method: "POST",
-     credentials: "include",
-     headers: {
-    "Content-Type": "application/json",
-  },
-     body: JSON.stringify({
-     teamcode: teamcode,
-     gamecode: Number(gamesessie),
-  }),
-});
+      setFoutmelding("");
+      const response = await fetch(apiUrl + "/teams/join", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teamcode: teamcode.toUpperCase(), gamecode: Number(gamesessie) }),
+      });
 
-if (!response.ok) {
-  setFoutmelding("Je kon niet aan dit team worden toegevoegd.");
-  return;
-}
+      if (!response.ok) {
+        const antwoord = await response.json().catch(() => null);
+        setFoutmelding(typeof antwoord === "string" ? antwoord : "Je kon niet aan dit team worden toegevoegd.");
+        return;
+      }
 
-const bestemming = await haalBestemmingOp();
+      const bestemming = await haalBestemmingOp();
+      if (bestemming === "/join") {
+        setFoutmelding("Je spelersrol is nog niet zichtbaar. Log opnieuw in.");
+        return;
+      }
 
-if (bestemming === "/join") {
-  setFoutmelding(
-    "Je spelersrol is nog niet zichtbaar. Log opnieuw in."
-  );
-  return;
-}
-
-navigate(bestemming, { replace: true });v
+      navigate(bestemming, { replace: true });
     } catch (error) {
       setFoutmelding(error.message);
     }
@@ -100,7 +94,6 @@ navigate(bestemming, { replace: true });v
 
           <div className="verderbutton">
             <button type="submit">Join</button>
-            <button type="button">Uitloggen</button>
           </div>
         </div>
       </form>

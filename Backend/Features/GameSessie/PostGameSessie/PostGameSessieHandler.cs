@@ -5,13 +5,13 @@ public static class PostGameSessieHandler
         IGameSessieStore store,
         ITeamStore teamStore)
     {
-        // Nieuw: aantal rondes controleren
+        // Kortere sessies blijven beschikbaar als oefensessie.
         if (request.AantalIngesteldeRondes < 1 ||
-            request.AantalIngesteldeRondes > 4)
+            request.AantalIngesteldeRondes > ScoreNormen.AantalRondes)
         {
             return Results.BadRequest(new
             {
-                message = "Het aantal rondes moet tussen 1 en 4 liggen."
+                message = $"Het aantal rondes moet tussen 1 en {ScoreNormen.AantalRondes} liggen."
             });
         }
 
@@ -37,15 +37,22 @@ public static class PostGameSessieHandler
             }
         }
 
+        if (request.Eventfactoren is { } factoren &&
+            (factoren.Count != request.AantalIngesteldeRondes || factoren.Any(factor => factor is not (0.90m or 1m or 1.10m))))
+        {
+            return Results.BadRequest(new { message = "Kies voor iedere ronde een geldige eventfactor." });
+        }
+
         var newGameSessie = await store.PostGameSessie(
             request.StartSituatieTijdInMinuten,
             request.AantalIngesteldeRondes,
             request.TijdVoorRondesInMinuten,
             request.IngesteldeAantalTeams,
             request.IngesteldeAantalSpelersPerTeam,
-            request.Startdatums); // Nieuw
+            request.Startdatums,
+            request.Eventfactoren);
 
-        await teamStore.Post(
+        var teams = await teamStore.Post(
             newGameSessie.IngesteldeAantalTeams,
             newGameSessie.IngesteldeAantalSpelersPerTeam,
             newGameSessie.GameSessieId);
@@ -56,7 +63,8 @@ public static class PostGameSessieHandler
             newGameSessie.AantalIngesteldeRondes,
             newGameSessie.TijdVoorRondesInMinuten,
             newGameSessie.IngesteldeAantalTeams,
-            newGameSessie.IngesteldeAantalSpelersPerTeam);
+            newGameSessie.IngesteldeAantalSpelersPerTeam,
+            teams.Select(team => new GamesessieTeam(team.Teamnaam, team.Teamcode)).ToList());
 
         return Results.Ok(response);
     }

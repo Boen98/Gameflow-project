@@ -194,6 +194,12 @@ namespace RestauarntMinimalApi.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal>("Eventfactor")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(3, 2)
+                        .HasColumnType("decimal(3,2)")
+                        .HasDefaultValue(1m);
+
                     b.Property<int>("GameSessieId")
                         .HasColumnType("int");
 
@@ -273,6 +279,81 @@ namespace RestauarntMinimalApi.Migrations
                     b.HasIndex("TeamId");
 
                     b.ToTable("TeamLid");
+                });
+
+            modelBuilder.Entity("TeamRondeResultaat", b =>
+                {
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Nummer")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Capaciteit")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Kas")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Klanttevredenheid")
+                        .HasPrecision(4, 1)
+                        .HasColumnType("decimal(4,1)");
+
+                    b.Property<decimal>("Kosten")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Marketingbereik")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Omzet")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Personeelstevredenheid")
+                        .HasPrecision(28, 24)
+                        .HasColumnType("decimal(28,24)");
+
+                    b.Property<decimal>("Reputatie")
+                        .HasPrecision(28, 24)
+                        .HasColumnType("decimal(28,24)");
+
+                    b.Property<bool>("StrategieControleA")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("StrategieControleB")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Verkoop")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Vraag")
+                        .HasColumnType("int");
+
+                    b.HasKey("TeamId", "Nummer");
+
+                    b.ToTable("TeamRondeResultaten");
+                });
+
+            modelBuilder.Entity("TeamSpel", b =>
+                {
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Hoofddoel")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Restauranttype")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Strategie")
+                        .HasColumnType("int");
+
+                    b.HasKey("TeamId");
+
+                    b.ToTable("TeamSpellen");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -418,6 +499,24 @@ namespace RestauarntMinimalApi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TeamRondeResultaat", b =>
+                {
+                    b.HasOne("TeamSpel", null)
+                        .WithMany("Resultaten")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TeamSpel", b =>
+                {
+                    b.HasOne("Team", null)
+                        .WithOne()
+                        .HasForeignKey("TeamSpel", "TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GameSessie", b =>
                 {
                     b.Navigation("GekopeldeTeams");
@@ -428,6 +527,11 @@ namespace RestauarntMinimalApi.Migrations
             modelBuilder.Entity("Team", b =>
                 {
                     b.Navigation("Leden");
+                });
+
+            modelBuilder.Entity("TeamSpel", b =>
+                {
+                    b.Navigation("Resultaten");
                 });
 #pragma warning restore 612, 618
         }

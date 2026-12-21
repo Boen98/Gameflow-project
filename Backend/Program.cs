@@ -54,6 +54,7 @@ app.MapGroup("/auth").MapIdentityApi<User>();
 app.MapMaakSpelerEndpoint();
 app.MapTeamEndpoints();
 app.MapGameSessiesEndpoints();
+app.MapSpelEndpoints();
 
 await DbSeeder.SeedAsync(app.Services);
 

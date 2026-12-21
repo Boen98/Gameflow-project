@@ -107,22 +107,26 @@ public class EfTeamStore : ITeamStore
         {
          return (false, "Team is niet gevonden voor deze gamesessie");
         }
-            var alLid =  team.Leden.Any(l => l.UserID == userId);
-
-        if (alLid)
+        // Per gamesessie mag een speler maar één team kiezen.
+        bool zitAlInTeam = await _db.teams.AnyAsync(t => t.GameSessieId == gameCode &&
+            t.Leden.Any(l => l.UserID == userId));
+        if (zitAlInTeam)
         {
-            return (false, "Je bent al een Lid van deze team");
+            return (false, "Je zit al in een team van deze gamesessie.");
         }
-        var vrijLid = team.Leden.OrderBy(l => l.Id).FirstOrDefault();
 
-         if (vrijLid.UserID is not null)
+        var vrijLid = team.Leden.OrderBy(l => l.Id).FirstOrDefault(l => l.UserID == null);
+        if (vrijLid is null)
         {
-        return (false, "Dit team is al gekoppeld aan een speler.");
-      }
-        vrijLid.UserID = userId;
-        await _db.SaveChangesAsync();
+            return (false, "Dit team is vol.");
+        }
 
-       return (true, "Je bent aan de team toegevoegd.");
+        // Vul de plek alleen als die sinds het ophalen niet door iemand anders is ingenomen.
+        int bijgewerkt = await _db.Set<TeamLid>().Where(l => l.Id == vrijLid.Id && l.UserID == null)
+            .ExecuteUpdateAsync(update => update.SetProperty(l => l.UserID, userId));
+        return bijgewerkt == 1
+            ? (true, "Je bent aan het team toegevoegd.")
+            : (false, "Deze plek is net bezet. Probeer opnieuw.");
     }
 }
 

@@ -11,6 +11,12 @@ public static class JoinTeamHandler{
          return Results.Unauthorized();
         }  
 
+        if (await userManager.IsInRoleAsync(gebruiker, "Admin") ||
+            await userManager.IsInRoleAsync(gebruiker, "Editor"))
+        {
+            return Results.Forbid();
+        }
+
         var resultaat = await teamStore.JoinTeam(request.Teamcode,request.Gamecode, gebruiker.Id);
 
         if (!resultaat.Gelukt)

@@ -1,0 +1,127 @@
+.spel-pagina {
+  min-height: 100vh;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #242323;
+  background-color: #f0f2f5;
+}
+
+.spel-pagina > * {
+  max-width: 62rem;
+  margin: 0 auto 1rem;
+}
+
+.spel-kop,
+.spel-acties {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+}
+
+.spel-kop {
+  justify-content: space-between;
+}
+
+.spel-kop :is(h1, h2) {
+  margin: 0;
+}
+
+.spel-kaart {
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #d5d9de;
+  border-radius: .75rem;
+  background: #fff;
+}
+
+.spel-kaart > :first-child {
+  margin-top: 0;
+}
+
+.spel-kaart summary,
+.spel-pagina label {
+  font-weight: 600;
+}
+
+.spel-kaart summary {
+  cursor: pointer;
+}
+
+.spel-pagina label {
+  display: block;
+}
+
+.spel-pagina :is(input, select) {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: .25rem 0 .65rem;
+  padding: .6rem;
+  border: 1px solid #767676;
+  border-radius: .35rem;
+  color: #242323;
+  background: #fff;
+  font: inherit;
+}
+
+.spel-pagina fieldset {
+  min-width: 0;
+  margin: 0 0 1rem;
+  border: 1px solid #d5d9de;
+}
+
+.spel-keuzes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: .3rem 1rem;
+}
+
+.spel-pagina button {
+  padding: .65rem 1rem;
+  border: 1px solid #a01919;
+  border-radius: .35rem;
+  color: white;
+  background: #a01919;
+  font: inherit;
+  cursor: pointer;
+}
+
+.spel-pagina button:disabled {
+  opacity: .55;
+  cursor: default;
+}
+
+.spel-pagina .spel-secundair {
+  color: #a01919;
+  background: #fff;
+}
+
+.spel-pagina :focus-visible {
+  outline: 2px solid #8b1515;
+  outline-offset: 3px;
+}
+
+.spel-pagina a,
+.spel-pagina [role="alert"] {
+  color: #8b1515;
+}
+
+.spel-prognose {
+  margin-bottom: 1rem;
+  padding: .8rem 1rem;
+  background: #f2f5f8;
+}
+
+.spel-tabel {
+  overflow: auto;
+}
+
+.spel-tabel table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.spel-tabel :is(th, td) {
+  padding: .55rem;
+  border-bottom: 1px solid #dedfe1;
+  text-align: left;
+}

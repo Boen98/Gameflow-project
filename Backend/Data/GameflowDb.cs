@@ -11,6 +11,8 @@ public class GameFlowDb : IdentityDbContext<User>
     public DbSet<GameSessie> gameSessies {get; set;}
     public DbSet<Team> teams {get; set;} = null!;
     public DbSet<Ronde> rondes { get; set; } = null!;
+    public DbSet<TeamSpel> TeamSpellen { get; set; } = null!;
+    public DbSet<TeamRondeResultaat> TeamRondeResultaten { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,6 +30,26 @@ public class GameFlowDb : IdentityDbContext<User>
          //zorgen dat rondes uniek zijn binnen een gamesessie, dus niet hetzelfde ronde nummer in dezelfde gamesessie
          modelBuilder.Entity<Ronde>() .HasIndex(r => new { r.GameSessieId, r.Nummer }) .IsUnique();
 
+        modelBuilder.Entity<Ronde>().Property(r => r.Eventfactor).HasPrecision(3, 2).HasDefaultValue(1m);
 
+        modelBuilder.Entity<TeamSpel>(spel =>
+        {
+            spel.HasKey(s => s.TeamId);
+            spel.HasOne<Team>().WithOne().HasForeignKey<TeamSpel>(s => s.TeamId);
+        });
+
+        modelBuilder.Entity<TeamRondeResultaat>(resultaat =>
+        {
+            // De samengestelde sleutel voorkomt dubbele indieningen door teamgenoten.
+            resultaat.HasKey(r => new { r.TeamId, r.Nummer });
+            resultaat.HasOne<TeamSpel>().WithMany(s => s.Resultaten).HasForeignKey(r => r.TeamId);
+            resultaat.Property(r => r.Omzet).HasPrecision(18, 2);
+            resultaat.Property(r => r.Kosten).HasPrecision(18, 2);
+            resultaat.Property(r => r.Kas).HasPrecision(18, 2);
+            resultaat.Property(r => r.Klanttevredenheid).HasPrecision(4, 1);
+            resultaat.Property(r => r.Personeelstevredenheid).HasPrecision(28, 24);
+            resultaat.Property(r => r.Marketingbereik).HasPrecision(18, 2);
+            resultaat.Property(r => r.Reputatie).HasPrecision(28, 24);
+        });
     }
 }

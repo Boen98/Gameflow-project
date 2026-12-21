@@ -5,10 +5,10 @@ import { haalBestemmingOp } from "./account";
 import JoinTeamPagina from "./pages/JoinTeamPagina";
 import LoginPagina from "./pages/LoginPagina";
 import RegistratiePagina from "./pages/RegistratiePagina";
-import Testpagina from "./pages/testpagina";
+import SpelPagina from "./pages/SpelPagina";
 import GameSessieAanmakenPagina from "./pages/GameSessieAanmakenPagina";
 
-function BeschermdePagina({ pad, children }) {
+function BeschermdePagina({ pad, spelerToestaan = false, children }) {
   const [bestemming, setBestemming] = useState(null);
   const [fout, setFout] = useState(false);
 
@@ -45,7 +45,7 @@ function BeschermdePagina({ pad, children }) {
     return <p role="status">Aanmelding controleren…</p>;
   }
 
-  if (bestemming !== pad) {
+  if (bestemming !== pad && !(spelerToestaan && bestemming === "/speler")) {
     return <Navigate to={bestemming} replace />;
   }
 
@@ -63,7 +63,7 @@ export default function App() {
       <Route
         path="/join"
         element={
-          <BeschermdePagina key="join" pad="/join">
+          <BeschermdePagina key="join" pad="/join" spelerToestaan>
             <JoinTeamPagina />
           </BeschermdePagina>
         }
@@ -97,7 +97,7 @@ export default function App() {
         path="/speler"
         element={
           <BeschermdePagina key="speler" pad="/speler">
-            <JoinTeamPagina />
+            <SpelPagina />
           </BeschermdePagina>
         }
       />

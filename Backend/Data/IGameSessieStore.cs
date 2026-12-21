@@ -6,5 +6,6 @@ public interface IGameSessieStore
         int tijdVoorRondesInMinuten,
         int ingesteldeAantalTeams,
         int ingesteldeAantalSpelersPerTeam,
-        List<DateTimeOffset> startdatums);
+        List<DateTimeOffset> startdatums,
+        IReadOnlyList<decimal>? eventfactoren = null);
 }

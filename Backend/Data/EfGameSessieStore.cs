@@ -8,7 +8,7 @@ public class EfGameSessieStore : IGameSessieStore
     public EfGameSessieStore(GameFlowDb db){
         _db = db;
     }
-public async Task<GameSessie> PostGameSessie(int startSituatieTijd,int aantalIngesteldeRondes,int tijdVoorRondesInMinuten, int ingesteldeAantalTeams, int ingesteldeAantalSpelersPerTeam, List<DateTimeOffset> startdatums)
+public async Task<GameSessie> PostGameSessie(int startSituatieTijd,int aantalIngesteldeRondes,int tijdVoorRondesInMinuten, int ingesteldeAantalTeams, int ingesteldeAantalSpelersPerTeam, List<DateTimeOffset> startdatums, IReadOnlyList<decimal>? eventfactoren = null)
     {
         var newGameSessie = new GameSessie
         {
@@ -25,6 +25,7 @@ public async Task<GameSessie> PostGameSessie(int startSituatieTijd,int aantalIng
     {
             Nummer = i + 1,
             GeplandeStartMoment = startdatums[i].UtcDateTime,
+            Eventfactor = eventfactoren?[i] ?? 1m,
             IsAfgesloten = false
     });
 }

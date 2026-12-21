@@ -3,15 +3,17 @@ import { useState } from "react";
 import { apiUrl } from "../account";
 
 export default function GameSessieAanmakenPagina() {
-    const [aantalRondes, setAantalRondes] = useState(1);
+    const [aantalRondes, setAantalRondes] = useState(5);
     const [foutmelding, setFoutmelding] = useState("");
-    const [succesmelding, setSuccesmelding] = useState("");
+    const [sessie, setSessie] = useState(null);
+    const [bezig, setBezig] = useState(false);
 
     async function maakGameSessie(event) {
         event.preventDefault();
 
         setFoutmelding("");
-        setSuccesmelding("");
+        setSessie(null);
+        setBezig(true);
 
         const formulier = new FormData(event.currentTarget);
 
@@ -34,7 +36,8 @@ export default function GameSessieAanmakenPagina() {
                 ingesteldeAantalSpelersPerTeam: Number(
                     formulier.get("aantalSpelers")
                 ),
-                startdatums: startdatums
+                startdatums,
+                eventfactoren: formulier.getAll("eventfactor").map(Number)
             };
 
             const antwoord = await fetch(apiUrl + "/gamesessies", {
@@ -58,7 +61,7 @@ export default function GameSessieAanmakenPagina() {
                 return;
             }
 
-            setSuccesmelding("De gamesessie is aangemaakt.");
+            setSessie(await antwoord.json());
 
         } catch (fout) {
             if (fout instanceof RangeError) {
@@ -66,6 +69,8 @@ export default function GameSessieAanmakenPagina() {
             } else {
                 setFoutmelding("Verbinding met de server mislukt.");
             }
+        } finally {
+            setBezig(false);
         }
     }
 
@@ -109,7 +114,9 @@ export default function GameSessieAanmakenPagina() {
                         <option value="2">2</option>
                         <option value="3">3</option>
                         <option value="4">4</option>
+                        <option value="5">5 (volledig spel)</option>
                     </select>
+                    <p>Een sessie met minder dan vijf rondes is een oefensessie.</p>
                 </div>
 
                 <div>
@@ -175,11 +182,17 @@ export default function GameSessieAanmakenPagina() {
                             type="datetime-local"
                             required
                         />
+                        <label htmlFor={`eventfactor-${index + 1}`}>Marktevent</label>
+                        <select id={`eventfactor-${index + 1}`} name="eventfactor" defaultValue="1">
+                            <option value="1">Normale vraag</option>
+                            <option value="1.1">Extra drukte (+10% vraag)</option>
+                            <option value="0.9">Rustige markt (−10% vraag)</option>
+                        </select>
                     </div>
                 ))}
 
-                <button type="submit">
-                    Gamesessie aanmaken
+                <button type="submit" disabled={bezig}>
+                    {bezig ? "Gamesessie aanmaken…" : "Gamesessie aanmaken"}
                 </button>
 
                 {foutmelding && (
@@ -188,10 +201,14 @@ export default function GameSessieAanmakenPagina() {
                     </p>
                 )}
 
-                {succesmelding && (
-                    <p className="succesmelding" role="status">
-                        {succesmelding}
-                    </p>
+                {sessie && (
+                    <section className="succesmelding" role="status">
+                        <h2>Gamesessie {sessie.id}</h2>
+                        <p>Deel het sessienummer en de bijbehorende teamcode met de spelers.</p>
+                        <ul>
+                            {sessie.teams.map(team => <li key={team.teamcode}>{team.naam} · <strong>{team.teamcode}</strong></li>)}
+                        </ul>
+                    </section>
                 )}
             </form>
         </main>
