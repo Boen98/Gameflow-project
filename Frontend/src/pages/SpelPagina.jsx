@@ -102,11 +102,15 @@ function TeamSpel({ teamId, opties }) {
             ) : (
                 <section className="spel-kaart" aria-label="Restaurantprofiel">
                     <h2>{spel.restaurant.naam}</h2>
-                    <p>Doel: {opties.doelen.find(doel => doel.doel === spel.hoofddoel)?.naam} · Strategie: {spel.strategie.naam}</p>
+                    <p>Strategie: {spel.strategie.naam}</p>
                     <p>Beschikbare kas: <strong>{geld.format(spel.stand.kas)}</strong></p>
                     {spel.stand.kas < 0 && <p role="status">Je kas is negatief. Gebruik de minimale uitgaven om verder te spelen.</p>}
                 </section>
             )}
+            {spel.doelvoortgang && <DoelVoortgang
+                naam={opties.doelen.find(doel => doel.doel === spel.hoofddoel)?.naam}
+                voortgang={spel.doelvoortgang} rondes={spel.resultaten.length}
+                aantalRondes={spel.aantalRondes} definitief={Boolean(spel.eindscore)} />}
             {spel.restaurant && spel.volgendeRonde && (
                 spel.volgendeRonde.isOpen ? (
                     <RondeFormulier key={spel.volgendeRonde.nummer} teamId={teamId} spel={spel} opGeslagen={ververs} />
@@ -133,6 +137,37 @@ function TeamSpel({ teamId, opties }) {
             ))}
             {spel.ranglijst.length > 0 && <Ranglijst regels={spel.ranglijst} definitief={Boolean(spel.eindscore)} />}
         </>
+    );
+}
+
+function DoelVoortgang({ naam, voortgang, rondes, aantalRondes, definitief }) {
+    const formaten = { euro: geld, percentage, score: getal, rondes: getal };
+    const realisatie = voortgang.realisatie ?? (definitief ? 0 : null);
+    return (
+        <section className="spel-kaart" aria-label="Doelvoortgang" aria-live="polite">
+            <h2>Doelvoortgang</h2>
+            <p><strong>{naam}</strong> · {definitief ? "Definitief" : `Voorlopig na ${rondes} van ${aantalRondes} rondes`}</p>
+            {realisatie === null ? (
+                <p>Nog niet meetbaar. Dit doel heeft meer rondegegevens nodig.</p>
+            ) : (
+                <p>Doelrealisatie: <strong>{percentage.format(realisatie)}</strong></p>
+            )}
+            <dl className="spel-doelmetingen">
+                {voortgang.metingen.map(meting => {
+                    const formaat = formaten[meting.eenheid];
+                    return (
+                        <div key={meting.naam}>
+                            <dt>{meting.naam}</dt>
+                            <dd>
+                                {meting.waarde == null ? "Nog niet meetbaar" : formaat.format(meting.waarde)}
+                                {" · Streefwaarde: "}{meting.lagerIsBeter ? "maximaal " : "minstens "}
+                                {formaat.format(meting.norm)}
+                            </dd>
+                        </div>
+                    );
+                })}
+            </dl>
+        </section>
     );
 }
 
@@ -298,28 +333,36 @@ function RondeResultaat({ ronde, vorige, strategie, open }) {
     const huidig = ronde.resultaat;
     const eerder = vorige?.resultaat;
     const kpis = [
-        ["Omzet", huidig.omzet, eerder?.omzet, geld],
-        ["Totale kosten", huidig.kosten, eerder?.kosten, geld],
-        ["Winst", huidig.winst, eerder?.winst, geld],
-        ["Klanttevredenheid", huidig.klanttevredenheid, eerder?.klanttevredenheid ?? 70, getal],
-        ["Personeelstevredenheid", huidig.personeelstevredenheid, eerder?.personeelstevredenheid ?? 70, getal],
-        ["Omzetgroei", ronde.omzetgroei, vorige?.omzetgroei, percentage],
-        ["Marketingbereik", huidig.marketingbereik, eerder?.marketingbereik, getal],
-        ["Reputatie", huidig.reputatie, eerder?.reputatie ?? 70, getal],
+        ["omzet", "Omzet", huidig.omzet, eerder?.omzet, geld],
+        ["kosten", "Totale kosten", huidig.kosten, eerder?.kosten, geld],
+        ["winst", "Winst", huidig.winst, eerder?.winst, geld],
+        ["klant", "Klanttevredenheid", huidig.klanttevredenheid, eerder?.klanttevredenheid ?? 70, getal],
+        ["personeel", "Personeelstevredenheid", huidig.personeelstevredenheid, eerder?.personeelstevredenheid ?? 70, getal],
+        ["groei", "Omzetgroei", ronde.omzetgroei, vorige?.omzetgroei, percentage],
+        ["marketing", "Marketingbereik", huidig.marketingbereik, eerder?.marketingbereik, getal],
+        ["reputatie", "Reputatie", huidig.reputatie, eerder?.reputatie ?? 70, getal],
     ];
+    const redenen = Object.fromEntries(ronde.toelichting.perKpi.map(item => [item.kpi, item.reden]));
     const toon = (waarde, formaat) => waarde == null ? "–" : formaat.format(waarde);
 
     return (
         <details className="spel-kaart" open={open}>
             <summary>Ronde {ronde.nummer} · {getal.format(ronde.score.totaal)} / 100</summary>
             <p>{ronde.verkoop} van {ronde.vraag} gevraagde maaltijden verkocht. De capaciteit was {ronde.capaciteit} maaltijden.</p>
+            <h3>Drie belangrijkste oorzaken</h3>
+            <ul className="spel-oorzaken">
+                {ronde.toelichting.belangrijkste.map(item => (
+                    <li key={item.kpi}><strong>{item.naam}</strong> · {item.reden}</li>
+                ))}
+            </ul>
             <div className="spel-tabel">
                 <table>
                     <thead><tr><th scope="col">KPI</th><th scope="col">Vorige waarde</th><th scope="col">Nieuwe waarde</th>
-                        <th scope="col">Verandering</th></tr></thead>
-                    <tbody>{kpis.map(([naam, waarde, vorig, formaat]) => (
-                        <tr key={naam}><th scope="row">{naam}</th><td>{toon(vorig, formaat)}</td><td>{toon(waarde, formaat)}</td>
-                            <td>{toon(waarde == null || vorig == null ? null : waarde - vorig, formaat)}</td></tr>
+                        <th scope="col">Verandering</th><th scope="col">Oorzaak</th></tr></thead>
+                    <tbody>{kpis.map(([id, naam, waarde, vorig, formaat]) => (
+                        <tr key={id}><th scope="row">{naam}</th><td>{toon(vorig, formaat)}</td><td>{toon(waarde, formaat)}</td>
+                            <td>{toon(waarde == null || vorig == null ? null : waarde - vorig, formaat)}</td>
+                            <td>{redenen[id]}</td></tr>
                     ))}</tbody>
                 </table>
             </div>

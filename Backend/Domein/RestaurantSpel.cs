@@ -38,6 +38,8 @@ public sealed record RestaurantRondeUitkomst(SpelPrognose Prognose, RestaurantSt
 
 public static class RestaurantSpel
 {
+    public const decimal PersoneelskostenPerMedewerker = 100m;
+
     public static IReadOnlyList<RestaurantProfiel> Restaurants { get; } = Array.AsReadOnly<RestaurantProfiel>(
     [
         new(SpelRestauranttype.Fastfood, "Fastfood", 90, 12m, 4m, 30, 200m, ScoreNormen.Fastfood),
@@ -102,7 +104,8 @@ public static class RestaurantSpel
         int capaciteit = keuzes.Medewerkers * restaurant.CapaciteitPerMedewerker;
         int verkoop = Math.Min(vraag, Math.Min(capaciteit, keuzes.Voorraad));
         decimal omzet = verkoop * restaurant.Prijs * (int)keuzes.Prijs / 100m;
-        decimal basisuitgaven = keuzes.Voorraad * restaurant.Inkoopprijs + keuzes.Medewerkers * 100m + restaurant.VasteKosten;
+        decimal basisuitgaven = keuzes.Voorraad * restaurant.Inkoopprijs +
+            keuzes.Medewerkers * PersoneelskostenPerMedewerker + restaurant.VasteKosten;
         decimal extraUitgaven = keuzes.Marketing + keuzes.Training + keuzes.Kwaliteit;
 
         // Als zelfs de goedkoopste keuzes onbetaalbaar zijn, kan het team daarmee wel doorspelen.
@@ -143,18 +146,27 @@ public static class RestaurantSpel
 
     public static RestaurantRondeUitkomst SpeelRonde(RestaurantStand stand, SpelKeuzes keuzes, SpelPrognose prognose)
     {
-        decimal bedieningsgraad = prognose.Vraag == 0 ? 1m : (decimal)prognose.Verkoop / prognose.Vraag;
-        decimal servicebonus = bedieningsgraad >= 0.95m ? 5m : -15m * (1m - bedieningsgraad);
-        int prijsbonus = keuzes.Prijs switch { SpelPrijs.Laag => 3, SpelPrijs.Hoog => -3, _ => 0 };
-        decimal klant = Math.Round(Math.Clamp(stand.Klanttevredenheid + prijsbonus + keuzes.Kwaliteit / 20m + servicebonus,
-            0m, 100m), 1, MidpointRounding.AwayFromZero);
-        decimal benutting = (decimal)prognose.Verkoop / prognose.Capaciteit;
+        decimal klant = Math.Round(Math.Clamp(stand.Klanttevredenheid + Prijsbonus(keuzes.Prijs) +
+            keuzes.Kwaliteit / 20m + Servicebonus(prognose.Verkoop, prognose.Vraag), 0m, 100m),
+            1, MidpointRounding.AwayFromZero);
         decimal personeel = Math.Clamp(stand.Personeelstevredenheid + keuzes.Training / 20m -
-            20m * Math.Max(0m, benutting - 0.85m), 0m, 100m);
+            Werkdrukstraf(prognose.Verkoop, prognose.Capaciteit), 0m, 100m);
         decimal reputatie = Math.Clamp(stand.Reputatie + 0.20m * (klant - stand.Klanttevredenheid), 0m, 100m);
         var nieuweStand = new RestaurantStand(stand.Kas + prognose.Omzet - prognose.Kosten, klant, personeel, reputatie);
         var punten = new RondeScoreInvoer(prognose.Omzet, prognose.Kosten, klant, personeel, prognose.Marketingbereik,
             reputatie, prognose.Strategie.ControleA, prognose.Strategie.ControleB);
         return new RestaurantRondeUitkomst(prognose, nieuweStand, punten);
     }
+
+    // De uitslagpagina gebruikt dezelfde effecten als de simulatie.
+    public static int Prijsbonus(SpelPrijs prijs) => prijs switch { SpelPrijs.Laag => 3, SpelPrijs.Hoog => -3, _ => 0 };
+
+    public static decimal Servicebonus(int verkoop, int vraag)
+    {
+        decimal bedieningsgraad = vraag == 0 ? 1m : (decimal)verkoop / vraag;
+        return bedieningsgraad >= 0.95m ? 5m : -15m * (1m - bedieningsgraad);
+    }
+
+    public static decimal Werkdrukstraf(int verkoop, int capaciteit) =>
+        capaciteit > 0 ? 20m * Math.Max(0m, (decimal)verkoop / capaciteit - 0.85m) : 0m;
 }

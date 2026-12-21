@@ -111,6 +111,25 @@
   background: #f2f5f8;
 }
 
+.spel-doelmetingen {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: .75rem 1rem;
+  margin-bottom: 0;
+}
+
+.spel-doelmetingen dt {
+  font-weight: 600;
+}
+
+.spel-doelmetingen dd {
+  margin: .25rem 0 0;
+}
+
+.spel-oorzaken li + li {
+  margin-top: .5rem;
+}
+
 .spel-tabel {
   overflow: auto;
 }
@@ -124,4 +143,5 @@
   padding: .55rem;
   border-bottom: 1px solid #dedfe1;
   text-align: left;
+  vertical-align: top;
 }

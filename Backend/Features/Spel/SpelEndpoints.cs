@@ -48,10 +48,11 @@ public static class SpelEndpoints
         var resultaten = spel?.Resultaten.OrderBy(resultaat => resultaat.Nummer).ToArray() ?? [];
         var restaurant = spel is null ? null : RestaurantSpel.Profiel(spel.Restauranttype);
         var volgende = sessie.Rondes.OrderBy(ronde => ronde.Nummer).FirstOrDefault(ronde => ronde.Nummer > resultaten.Length);
-        var historie = restaurant is null ? [] : MaakHistorie(restaurant.ScoreBasis, resultaten);
+        var historie = restaurant is null ? [] : MaakHistorie(restaurant, resultaten);
+        var invoer = historie.Select(ronde => ronde.Resultaat).ToArray();
+        var doelvoortgang = spel is null ? null : ScoreBerekening.BerekenDoelvoortgang(restaurant!.ScoreBasis, spel.Hoofddoel, invoer);
         var eindscore = spel is not null && resultaten.Length == ScoreNormen.AantalRondes
-            ? ScoreBerekening.BerekenEindscore(restaurant!.ScoreBasis, spel.Hoofddoel,
-                resultaten.Select(resultaat => resultaat.NaarScoreInvoer()).ToArray())
+            ? ScoreBerekening.BerekenEindscore(restaurant!.ScoreBasis, spel.Hoofddoel, invoer)
             : null;
 
         return Results.Ok(new
@@ -60,6 +61,7 @@ public static class SpelEndpoints
             AantalRondes = sessie.Rondes.Count,
             Restaurant = restaurant,
             Hoofddoel = spel?.Hoofddoel,
+            Doelvoortgang = doelvoortgang,
             Strategie = spel is null ? null : RestaurantSpel.Strategieen.Single(optie => optie.Strategie == spel.Strategie),
             Stand = resultaten.LastOrDefault()?.NaarStand() ?? RestaurantStand.Begin,
             VolgendeRonde = volgende is null ? null : new
@@ -119,7 +121,7 @@ public static class SpelEndpoints
         if (!prognose.Betaalbaar && !prognose.MinimaleUitgavenToegestaan)
             return Melding(400, "Deze keuzes passen niet binnen je kas. Pas je uitgaven aan.");
 
-        db.TeamRondeResultaten.Add(TeamRondeResultaat.Maak(teamId, nummer, RestaurantSpel.SpeelRonde(stand, keuzes, prognose)));
+        db.TeamRondeResultaten.Add(TeamRondeResultaat.Maak(teamId, nummer, RestaurantSpel.SpeelRonde(stand, keuzes, prognose), keuzes));
         try
         {
             await db.SaveChangesAsync(ct);
@@ -188,7 +190,8 @@ public static class SpelEndpoints
             var invoer = resultaten.Select(resultaat => resultaat.NaarScoreInvoer()).ToArray();
             decimal score = eindranglijst
                 ? ScoreBerekening.BerekenEindscore(basis, spel.Hoofddoel, invoer).Totaal
-                : MaakHistorie(basis, resultaten).Average(ronde => ronde.Score.Totaal);
+                : invoer.Select((ronde, index) => ScoreBerekening.BerekenRondescore(
+                    basis, ronde, index == 0 ? null : invoer[index - 1].Omzet).Totaal).Average();
             regels.Add(new RanglijstRegel(0, teams[spel.TeamId], resultaten.Length, score, invoer.Sum(ronde => ronde.Winst)));
         }
 
@@ -206,18 +209,21 @@ public static class SpelEndpoints
         return gesorteerd;
     }
 
-    private static RondeOverzicht[] MaakHistorie(RestaurantScoreBasis basis, IReadOnlyList<TeamRondeResultaat> resultaten)
+    private static RondeOverzicht[] MaakHistorie(RestaurantProfiel restaurant, IReadOnlyList<TeamRondeResultaat> resultaten)
     {
-        decimal? vorigeOmzet = null;
+        TeamRondeResultaat? vorige = null;
+        decimal? vorigeGroei = null;
         var historie = new List<RondeOverzicht>();
         foreach (var resultaat in resultaten)
         {
             var invoer = resultaat.NaarScoreInvoer();
-            var score = ScoreBerekening.BerekenRondescore(basis, invoer, vorigeOmzet);
-            decimal? omzetgroei = vorigeOmzet is > 0m ? (invoer.Omzet - vorigeOmzet.Value) / vorigeOmzet.Value : null;
+            var score = ScoreBerekening.BerekenRondescore(restaurant.ScoreBasis, invoer, vorige?.Omzet);
+            decimal? omzetgroei = vorige is { Omzet: > 0m } ? (invoer.Omzet - vorige.Omzet) / vorige.Omzet : null;
             historie.Add(new RondeOverzicht(resultaat.Nummer, invoer, score, resultaat.Kas,
-                omzetgroei, resultaat.Vraag, resultaat.Capaciteit, resultaat.Verkoop));
-            vorigeOmzet = invoer.Omzet;
+                omzetgroei, resultaat.Vraag, resultaat.Capaciteit, resultaat.Verkoop,
+                RondeToelichting.Maak(restaurant, resultaat, vorige, omzetgroei, vorigeGroei)));
+            vorige = resultaat;
+            vorigeGroei = omzetgroei;
         }
         return historie.ToArray();
     }
@@ -229,7 +235,7 @@ public static class SpelEndpoints
     private sealed record DoelOptie(ScoreHoofddoel Doel, string Naam);
     private sealed record RanglijstRegel(int Plaats, string Teamnaam, int Rondes, decimal Score, decimal TotaleWinst);
     private sealed record RondeOverzicht(int Nummer, RondeScoreInvoer Resultaat, RondescoreResultaat Score,
-        decimal Kas, decimal? Omzetgroei, int Vraag, int Capaciteit, int Verkoop);
+        decimal Kas, decimal? Omzetgroei, int Vraag, int Capaciteit, int Verkoop, RondeUitleg Toelichting);
 }
 
 public sealed record SpelStartKeuze(SpelRestauranttype? Restauranttype, ScoreHoofddoel? Hoofddoel, SpelStrategie? Strategie);

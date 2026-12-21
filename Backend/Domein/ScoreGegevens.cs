@@ -26,6 +26,10 @@ public enum ScoreHoofddoel
     GoedWerkgeverschap
 }
 
+public sealed record Doelmeting(string Naam, decimal? Waarde, decimal Norm, string Eenheid, bool LagerIsBeter = false);
+
+public sealed record Doelvoortgang(decimal? Realisatie, IReadOnlyList<Doelmeting> Metingen);
+
 public sealed record RondescoreResultaat(
     decimal Omzet,
     decimal Kostenbeheersing,

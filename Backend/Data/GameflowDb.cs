@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -50,6 +51,10 @@ public class GameFlowDb : IdentityDbContext<User>
             resultaat.Property(r => r.Personeelstevredenheid).HasPrecision(28, 24);
             resultaat.Property(r => r.Marketingbereik).HasPrecision(18, 2);
             resultaat.Property(r => r.Reputatie).HasPrecision(28, 24);
+            // Eerdere uitslagen hebben geen opgeslagen keuzes en blijven leesbaar.
+            resultaat.Property(r => r.Keuzes).HasColumnName("KeuzesJson").HasConversion(
+                keuzes => JsonSerializer.Serialize(keuzes, (JsonSerializerOptions?)null),
+                json => JsonSerializer.Deserialize<SpelKeuzes>(json, (JsonSerializerOptions?)null));
         });
     }
 }

@@ -64,42 +64,77 @@ public static class ScoreBerekening
         }
 
         decimal gemiddeldeRondescore = totaalRondescores / rondes.Count;
-        decimal doelrealisatie = BerekenDoelrealisatie(basis, hoofddoel, rondes);
+        decimal doelrealisatie = BerekenDoelvoortgang(basis, hoofddoel, rondes).Realisatie ?? 0m;
         return new EindscoreResultaat(gemiddeldeRondescore, doelrealisatie);
     }
 
-    private static decimal BerekenDoelrealisatie(
+    public static Doelvoortgang BerekenDoelvoortgang(
         RestaurantScoreBasis basis, ScoreHoofddoel hoofddoel, IReadOnlyList<RondeScoreInvoer> rondes)
     {
         decimal totaleWinst = rondes.Sum(ronde => ronde.Winst);
         int winstgevendeRondes = rondes.Count(ronde => ronde.Winst > 0m);
-        decimal eersteOmzet = rondes[0].Omzet;
         decimal totaleOmzet = rondes.Sum(ronde => ronde.Omzet);
 
-        return hoofddoel switch
+        // De voorlopige en definitieve doelrealisatie gebruiken dezelfde normen.
+        switch (hoofddoel)
         {
-            ScoreHoofddoel.MaximaleWinst =>
-                Punten(totaleWinst, ScoreNormen.MaximaleWinstFactor * basis.Winst, 1m),
-            ScoreHoofddoel.SterkeGroei => eersteOmzet > 0m
-                ? Punten((rondes[^1].Omzet - eersteOmzet) / eersteOmzet, ScoreNormen.SterkeGroeiNorm, 1m)
-                : 0m,
-            ScoreHoofddoel.TevredenKlanten =>
-                Punten(rondes.Skip(1).Average(ronde => ronde.Klanttevredenheid), ScoreNormen.DoelTevredenheidNorm, 1m),
-            ScoreHoofddoel.GezondeFinancien =>
-                Punten(winstgevendeRondes, ScoreNormen.GezondeFinancienWinstgevendeRondes,
+            case ScoreHoofddoel.MaximaleWinst:
+            {
+                decimal norm = ScoreNormen.MaximaleWinstFactor * basis.Winst;
+                return new(Punten(totaleWinst, norm, 1m), [new("Totale winst", totaleWinst, norm, "euro")]);
+            }
+            case ScoreHoofddoel.SterkeGroei:
+            {
+                decimal? groei = rondes.Count >= 2 && rondes[0].Omzet > 0m
+                    ? (rondes[^1].Omzet - rondes[0].Omzet) / rondes[0].Omzet : null;
+                return new(groei is { } waarde ? Punten(waarde, ScoreNormen.SterkeGroeiNorm, 1m) : null,
+                    [new("Omzetgroei ten opzichte van ronde 1", groei, ScoreNormen.SterkeGroeiNorm, "percentage")]);
+            }
+            case ScoreHoofddoel.TevredenKlanten:
+            {
+                decimal? klant = rondes.Skip(1).Average(ronde => (decimal?)ronde.Klanttevredenheid);
+                return new(klant is { } waarde ? Punten(waarde, ScoreNormen.DoelTevredenheidNorm, 1m) : null,
+                    [new("Gemiddelde klanttevredenheid vanaf ronde 2", klant, ScoreNormen.DoelTevredenheidNorm, "score")]);
+            }
+            case ScoreHoofddoel.GezondeFinancien:
+            {
+                decimal winstnorm = ScoreNormen.GezondeFinancienWinstFactor * basis.Winst;
+                decimal realisatie = Punten(winstgevendeRondes, ScoreNormen.GezondeFinancienWinstgevendeRondes,
                     1m - ScoreNormen.GezondeFinancienGewichtWinst) +
-                Punten(totaleWinst, ScoreNormen.GezondeFinancienWinstFactor * basis.Winst,
-                    ScoreNormen.GezondeFinancienGewichtWinst),
-            ScoreHoofddoel.EfficientWerken => totaleOmzet > 0m
-                ? Punten(basis.Kostenratio - rondes.Sum(ronde => ronde.Kosten) / totaleOmzet +
-                    ScoreNormen.EfficientWerkenCorrectie, ScoreNormen.EfficientWerkenNorm, 1m)
-                : 0m,
-            ScoreHoofddoel.GoedWerkgeverschap =>
-                Punten(rondes.Skip(1).Average(ronde => ronde.Personeelstevredenheid), ScoreNormen.DoelTevredenheidNorm,
-                    ScoreNormen.GoedWerkgeverschapGewichtTevredenheid) +
-                Punten(winstgevendeRondes, ScoreNormen.GoedWerkgeverschapWinstgevendeRondes,
-                    1m - ScoreNormen.GoedWerkgeverschapGewichtTevredenheid),
-            _ => throw new ArgumentOutOfRangeException(nameof(hoofddoel))
-        };
+                    Punten(totaleWinst, winstnorm, ScoreNormen.GezondeFinancienGewichtWinst);
+                return new(realisatie,
+                [
+                    new("Winstgevende rondes", winstgevendeRondes, ScoreNormen.GezondeFinancienWinstgevendeRondes, "rondes"),
+                    new("Totale winst", totaleWinst, winstnorm, "euro")
+                ]);
+            }
+            case ScoreHoofddoel.EfficientWerken:
+            {
+                decimal? kostenratio = totaleOmzet > 0m ? rondes.Sum(ronde => ronde.Kosten) / totaleOmzet : null;
+                decimal? realisatie = kostenratio is { } waarde
+                    ? Punten(basis.Kostenratio - waarde + ScoreNormen.EfficientWerkenCorrectie, ScoreNormen.EfficientWerkenNorm, 1m)
+                    : null;
+                return new(realisatie,
+                    [new("Totale kosten als deel van de omzet", kostenratio,
+                        basis.Kostenratio + ScoreNormen.EfficientWerkenCorrectie - ScoreNormen.EfficientWerkenNorm,
+                        "percentage", LagerIsBeter: true)]);
+            }
+            case ScoreHoofddoel.GoedWerkgeverschap:
+            {
+                decimal? personeel = rondes.Skip(1).Average(ronde => (decimal?)ronde.Personeelstevredenheid);
+                decimal? realisatie = personeel is { } waarde
+                    ? Punten(waarde, ScoreNormen.DoelTevredenheidNorm, ScoreNormen.GoedWerkgeverschapGewichtTevredenheid) +
+                        Punten(winstgevendeRondes, ScoreNormen.GoedWerkgeverschapWinstgevendeRondes,
+                            1m - ScoreNormen.GoedWerkgeverschapGewichtTevredenheid)
+                    : null;
+                return new(realisatie,
+                [
+                    new("Gemiddelde personeelstevredenheid vanaf ronde 2", personeel, ScoreNormen.DoelTevredenheidNorm, "score"),
+                    new("Winstgevende rondes", winstgevendeRondes, ScoreNormen.GoedWerkgeverschapWinstgevendeRondes, "rondes")
+                ]);
+            }
+            default:
+                throw new ArgumentOutOfRangeException(nameof(hoofddoel));
+        }
     }
 }

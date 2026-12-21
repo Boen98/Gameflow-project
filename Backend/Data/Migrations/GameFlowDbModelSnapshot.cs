@@ -296,6 +296,10 @@ namespace RestauarntMinimalApi.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<string>("Keuzes")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("KeuzesJson");
+
                     b.Property<decimal>("Klanttevredenheid")
                         .HasPrecision(4, 1)
                         .HasColumnType("decimal(4,1)");

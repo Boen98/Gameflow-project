@@ -23,13 +23,14 @@ public sealed class TeamRondeResultaat
     public int Vraag { get; set; }
     public int Capaciteit { get; set; }
     public int Verkoop { get; set; }
+    public SpelKeuzes? Keuzes { get; set; }
 
     public RondeScoreInvoer NaarScoreInvoer() => new(Omzet, Kosten, Klanttevredenheid, Personeelstevredenheid,
         Marketingbereik, Reputatie, StrategieControleA, StrategieControleB);
 
     public RestaurantStand NaarStand() => new(Kas, Klanttevredenheid, Personeelstevredenheid, Reputatie);
 
-    public static TeamRondeResultaat Maak(int teamId, int nummer, RestaurantRondeUitkomst uitkomst) => new()
+    public static TeamRondeResultaat Maak(int teamId, int nummer, RestaurantRondeUitkomst uitkomst, SpelKeuzes keuzes) => new()
     {
         TeamId = teamId,
         Nummer = nummer,
@@ -44,6 +45,7 @@ public sealed class TeamRondeResultaat
         StrategieControleB = uitkomst.ScoreInvoer.StrategieControleB,
         Vraag = uitkomst.Prognose.Vraag,
         Capaciteit = uitkomst.Prognose.Capaciteit,
-        Verkoop = uitkomst.Prognose.Verkoop
+        Verkoop = uitkomst.Prognose.Verkoop,
+        Keuzes = keuzes
     };
 }
