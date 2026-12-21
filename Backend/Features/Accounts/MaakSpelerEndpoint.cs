@@ -12,8 +12,7 @@ public static class MaakSpelerEndpoint
 
     private static async Task<IResult> Handle(
         MaakSpelerDTO request,
-        UserManager<User> userManager,
-        GameFlowDb db)
+        UserManager<User> userManager)
     {
         var email = request.Email.Trim();
 
@@ -22,9 +21,6 @@ public static class MaakSpelerEndpoint
             UserName = email,
             Email = email
         };
-
-        await using var transactie =
-            await db.Database.BeginTransactionAsync();
 
         var aanmaken = await userManager.CreateAsync(
             gebruiker,
@@ -41,19 +37,6 @@ public static class MaakSpelerEndpoint
                             .Select(fout => fout.Description)
                             .ToArray()));
         }
-
-        var rol = await userManager.AddToRoleAsync(
-            gebruiker,
-            "Speler");
-
-        if (!rol.Succeeded)
-        {
-            return Results.Problem(
-                "De spelersrol kon niet worden opgeslagen. " +
-                "Het account is niet aangemaakt.");
-        }
-
-        await transactie.CommitAsync();
 
         return Results.Ok(new
         {

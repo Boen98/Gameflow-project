@@ -47,6 +47,26 @@ export default function JoinTeamPagina() {
     }
   }
 
+  async function uitloggen() {
+    try {
+      setFoutmelding("");
+      const response = await fetch(apiUrl + "/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        const data = await response.text();
+        setFoutmelding(data || "Uitloggen is mislukt.");
+        return;
+      }
+
+      navigate("/", { replace: true });
+    } catch (error) {
+      setFoutmelding(error.message);
+    }
+  }
+
   return (
     <div className="vakje">
       <div className="logo">
@@ -74,7 +94,7 @@ export default function JoinTeamPagina() {
               className="invoer"
               placeholder="teamcode"
               value={teamcode}
-              onChange={(event) => setTeamcode(event.target.value)}
+              onChange={(event) => setTeamcode(event.target.value.toUpperCase())}
               maxLength={4}
             />
 
@@ -94,6 +114,7 @@ export default function JoinTeamPagina() {
 
           <div className="verderbutton">
             <button type="submit">Join</button>
+            <button type="button" onClick={uitloggen}>Uitloggen</button>
           </div>
         </div>
       </form>

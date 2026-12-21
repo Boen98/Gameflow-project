@@ -4,15 +4,20 @@ import { apiUrl } from "../account";
 
 export default function GameSessieAanmakenPagina() {
     const [aantalRondes, setAantalRondes] = useState(5);
+    const [gestart, setGestart] = useState(false);
     const [foutmelding, setFoutmelding] = useState("");
     const [sessie, setSessie] = useState(null);
     const [bezig, setBezig] = useState(false);
+    const gamesessieId = sessie?.id;
+    const wachtOpStart = gamesessieId != null && !gestart;
 
     async function maakGameSessie(event) {
         event.preventDefault();
+        if (bezig || wachtOpStart) return;
 
         setFoutmelding("");
         setSessie(null);
+        setGestart(false);
         setBezig(true);
 
         const formulier = new FormData(event.currentTarget);
@@ -60,15 +65,38 @@ export default function GameSessieAanmakenPagina() {
 
                 return;
             }
-
+            // Dezelfde sessie levert de teamcodes en het id voor de startactie.
             setSessie(await antwoord.json());
-
         } catch (fout) {
             if (fout instanceof RangeError) {
                 setFoutmelding("Een van de startdatums is ongeldig.");
             } else {
                 setFoutmelding("Verbinding met de server mislukt.");
             }
+        } finally {
+            setBezig(false);
+        }
+    }
+
+    async function startGameSessie() {
+        if (!wachtOpStart || bezig) return;
+        setFoutmelding("");
+        setBezig(true);
+
+        try {
+            const antwoord = await fetch(apiUrl + `/gamesessies/${gamesessieId}/start`, {
+                method: "POST",
+                credentials: "include"
+            });
+
+            if (!antwoord.ok) {
+                const fout = await antwoord.json().catch(() => null);
+                setFoutmelding(typeof fout === "string" ? fout : "De gamesessie kon niet worden gestart.");
+                return;
+            }
+            setGestart(true);
+        } catch {
+            setFoutmelding("Verbinding met de server mislukt.");
         } finally {
             setBezig(false);
         }
@@ -191,8 +219,8 @@ export default function GameSessieAanmakenPagina() {
                     </div>
                 ))}
 
-                <button type="submit" disabled={bezig}>
-                    {bezig ? "Gamesessie aanmaken…" : "Gamesessie aanmaken"}
+                <button type="submit" disabled={bezig || wachtOpStart}>
+                    {bezig && !wachtOpStart ? "Gamesessie aanmaken…" : "Gamesessie aanmaken"}
                 </button>
 
                 {foutmelding && (
@@ -210,7 +238,24 @@ export default function GameSessieAanmakenPagina() {
                         </ul>
                     </section>
                 )}
+
+                {/* Alleen de weergave wordt gesloten. De aangemaakte sessie blijft bestaan. */}
+                {wachtOpStart && (
+                    <button type="button" disabled={bezig} onClick={() => setSessie(null)}>
+                        Terug naar aanmaken
+                    </button>
+                )}
             </form>
+
+            {wachtOpStart && (
+                <div className="GameSessie-start">
+                    <p>Gamesessie voor de teams: <strong>{gamesessieId}</strong></p>
+                    <button type="button" disabled={bezig} onClick={startGameSessie}>
+                        {bezig ? "Gamesessie starten…" : "Gamesessie starten"}
+                    </button>
+                </div>
+            )}
+            {gestart && <p className="succesmelding-start" role="status">De gamesessie is gestart.</p>}
         </main>
     );
 }

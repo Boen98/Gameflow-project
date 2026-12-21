@@ -5,6 +5,7 @@ public static class GameSessieEndpoints
         var gameSessies = app.MapGroup("/gamesessies");
 
         gameSessies.MapPostGameSessieEndpoint();
+        gameSessies.MapPostStartGameSessieEndpoint();
         return gameSessies;
     }
 }
