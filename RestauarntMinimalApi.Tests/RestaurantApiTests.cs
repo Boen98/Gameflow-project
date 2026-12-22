@@ -4,6 +4,36 @@ using Xunit;
 public class unitTests
 
 {
+    [Fact]
+    public void Punten_OpOfBovenDeNorm_GeeftMaximum()
+    {
+        // De basiswinst van fastfood is € 220, dus 120% is € 264.
+        Assert.Equal(20m, ScoreBerekening.Punten(264m, ScoreNormen.WinstNormFastfood, ScoreNormen.WinstMaxPunten));
+        Assert.Equal(20m, ScoreBerekening.Punten(300m, ScoreNormen.WinstNormFastfood, ScoreNormen.WinstMaxPunten));
+    }
+
+    [Fact]
+    public void Punten_OnderDeNorm_GeeftEvenredigMinderPunten()
+    {
+        // De voorbeeldronde uit het spelontwerp heeft een klanttevredenheid van 75.
+        var punten = ScoreBerekening.Punten(75m, ScoreNormen.TevredenheidNorm, ScoreNormen.TevredenheidMaxPunten);
+        Assert.Equal(11.25m, punten);
+    }
+
+    [Fact]
+    public void BezettingPunten_BijNegentigProcent_GeeftAchtPunten()
+    {
+        var punten = ScoreBerekening.BezettingPunten(0.90m);
+        Assert.Equal(8m, punten);
+    }
+
+    [Fact]
+    public void BezettingPunten_BijHonderdProcent_GeeftVierPunten()
+    {
+        var punten = ScoreBerekening.BezettingPunten(1.00m);
+        Assert.Equal(4m, punten);
+    }
+
             private class FakeTeamStore : ITeamStore
     {
         public List<Team> TeamsOmTerugTegeven { get; set; } = new List<Team>();
