@@ -7,15 +7,17 @@ public class unitTests
     [Fact]
     public void Punten_OpOfBovenDeNorm_GeeftMaximum()
     {
-        Assert.Equal(12m, ScoreBerekening.Punten(100m, 100m, 12m));
-        Assert.Equal(12m, ScoreBerekening.Punten(125m, 100m, 12m));
+        // De basiswinst van fastfood is € 220, dus 120% is € 264.
+        Assert.Equal(20m, ScoreBerekening.Punten(264m, ScoreNormen.WinstNormFastfood, ScoreNormen.WinstMaxPunten));
+        Assert.Equal(20m, ScoreBerekening.Punten(300m, ScoreNormen.WinstNormFastfood, ScoreNormen.WinstMaxPunten));
     }
 
     [Fact]
     public void Punten_OnderDeNorm_GeeftEvenredigMinderPunten()
     {
-        var punten = ScoreBerekening.Punten(25m, 100m, 12m);
-        Assert.Equal(3m, punten);
+        // De voorbeeldronde uit het spelontwerp heeft een klanttevredenheid van 75.
+        var punten = ScoreBerekening.Punten(75m, ScoreNormen.TevredenheidNorm, ScoreNormen.TevredenheidMaxPunten);
+        Assert.Equal(11.25m, punten);
     }
 
     [Fact]
