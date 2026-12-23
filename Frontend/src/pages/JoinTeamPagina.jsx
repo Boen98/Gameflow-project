@@ -34,7 +34,8 @@ export default function JoinTeamPagina() {
 });
 
 if (!response.ok) {
-  setFoutmelding("Je kon niet aan dit team worden toegevoegd.");
+  const data = await response.json();
+  setFoutmelding(data);
   return;
 }
 
@@ -47,7 +48,26 @@ if (bestemming === "/join") {
   return;
 }
 
-navigate(bestemming, { replace: true });v
+navigate(bestemming, { replace: true });
+    } catch (error) {
+      setFoutmelding(error.message);
+    }
+  }
+
+  async function uitloggen() {
+    try {
+      const response = await fetch(apiUrl + "/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        const data = await response.text();
+        setFoutmelding(data || "Uitloggen is mislukt.");
+        return;
+      }
+
+      navigate("/", { replace: true });
     } catch (error) {
       setFoutmelding(error.message);
     }
@@ -72,7 +92,7 @@ navigate(bestemming, { replace: true });v
               placeholder="gamesessie"
               value={gamesessie}
               onChange={(event) => setGamesessie(event.target.value)}
-              maxLength={5}
+              maxLength={4}
             />
 
             <input
@@ -80,7 +100,7 @@ navigate(bestemming, { replace: true });v
               className="invoer"
               placeholder="teamcode"
               value={teamcode}
-              onChange={(event) => setTeamcode(event.target.value)}
+              onChange={(event) => setTeamcode(event.target.value.toUpperCase())}
               maxLength={4}
             />
 
@@ -100,7 +120,7 @@ navigate(bestemming, { replace: true });v
 
           <div className="verderbutton">
             <button type="submit">Join</button>
-            <button type="button">Uitloggen</button>
+            <button type="button" onClick={uitloggen}>Uitloggen</button>
           </div>
         </div>
       </form>

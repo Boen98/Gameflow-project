@@ -11,6 +11,7 @@ public class GameFlowDb : IdentityDbContext<User>
     public DbSet<GameSessie> gameSessies {get; set;}
     public DbSet<Team> teams {get; set;} = null!;
     public DbSet<Ronde> rondes { get; set; } = null!;
+    public DbSet<Restauranttype> Restauranttypes { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +28,13 @@ public class GameFlowDb : IdentityDbContext<User>
 
          //zorgen dat rondes uniek zijn binnen een gamesessie, dus niet hetzelfde ronde nummer in dezelfde gamesessie
          modelBuilder.Entity<Ronde>() .HasIndex(r => new { r.GameSessieId, r.Nummer }) .IsUnique();
+
+         modelBuilder.Entity<Restauranttype>().Property(r => r.Startbudget).HasPrecision(10, 2);
+         modelBuilder.Entity<Restauranttype>().Property(r => r.StartTevredenheid).HasPrecision(5, 2);
+         modelBuilder.Entity<Restauranttype>().Property(r => r.StartDuurzaamheid).HasPrecision(5, 2);
+         modelBuilder.Entity<Restauranttype>().Property(r => r.Prijs).HasPrecision(10, 2);
+         modelBuilder.Entity<Restauranttype>().Property(r => r.Inkoopprijs).HasPrecision(10, 2);
+         modelBuilder.Entity<Restauranttype>().Property(r => r.VasteKosten).HasPrecision(10, 2);
 
 
     }
