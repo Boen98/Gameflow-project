@@ -10,7 +10,11 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ITeamStore, EfTeamStore>();
 builder.Services.AddScoped<IGameSessieStore, EfGameSessieStore>();
 builder.Services.AddScoped<IUserStore, EfUserStore>();
+<<<<<<< HEAD
+builder.Services.AddScoped<IRestauranttypeStore, EfRestauranttypeStore>();
+=======
 builder.Services.AddScoped<IVraagStore, EfVraagStore>();
+>>>>>>> origin/Developer
 
 var connectionString =
     builder.Configuration.GetConnectionString("Database");
@@ -57,9 +61,19 @@ app.MapMaakSpelerEndpoint();
 app.MapTeamEndpoints();
 app.MapGameSessiesEndpoints();
 app.MapUserEndpoints();
+<<<<<<< HEAD
+app.MapRestauranttypeEndpoints();
+=======
 app.MapVragenEndpoints();
+>>>>>>> origin/Developer
 
 await DbSeeder.SeedAsync(app.Services);
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<GameFlowDb>();
+    await RestauranttypeSeeder.SeedAsync(db);
+}
 
 app.MapGet(
     "/auth/me",

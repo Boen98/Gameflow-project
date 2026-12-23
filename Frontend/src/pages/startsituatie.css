@@ -1,0 +1,271 @@
+.startsituatie-pagina,
+.startsituatie-pagina * {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.startsituatie-pagina {
+  flex: 1;
+  font-family: Arial, sans-serif;
+  background-color: #111212;
+  color: #f2f2f2;
+  text-align: left;
+  letter-spacing: normal;
+  line-height: normal;
+}
+
+.startsituatie-pagina header {
+  background-color: #191a1b;
+  padding: 18px 7%;
+  border-bottom: 1px solid #333;
+}
+
+.startsituatie-pagina .logo {
+  color: white;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+.startsituatie-pagina .container {
+  width: 86%;
+  max-width: 1050px;
+  margin: 45px auto;
+}
+
+.startsituatie-pagina .intro {
+  display: block;
+  padding: 0;
+  background: none;
+  color: #f2f2f2;
+  margin-bottom: 30px;
+}
+
+.startsituatie-pagina .intro small {
+  color: #d58b8f;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+
+.startsituatie-pagina .intro h1 {
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  color: #f2f2f2;
+  letter-spacing: normal;
+  line-height: normal;
+  max-width: none;
+  font-size: 34px;
+  margin: 12px 0;
+}
+
+.startsituatie-pagina .intro p {
+  color: #bdbdbd;
+  line-height: 1.6;
+  max-width: 700px;
+}
+
+.startsituatie-pagina .panel {
+  background-color: #191a1b;
+  border: 1px solid #303030;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 22px;
+}
+
+.startsituatie-pagina h2 {
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  color: #f2f2f2;
+  letter-spacing: normal;
+  line-height: normal;
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.startsituatie-pagina .description {
+  color: #bbb;
+  line-height: 1.6;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.startsituatie-pagina .stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.startsituatie-pagina .stat {
+  background-color: #242526;
+  padding: 17px;
+  border-radius: 8px;
+}
+
+.startsituatie-pagina .stat p {
+  color: #aaa;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.startsituatie-pagina .stat strong {
+  font-size: 21px;
+}
+
+.startsituatie-pagina .goal-list,
+.startsituatie-pagina .restaurantsoorten {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.startsituatie-pagina .goal,
+.startsituatie-pagina .restauranttype {
+  background-color: #242526;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  padding: 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.startsituatie-pagina .goal input,
+.startsituatie-pagina .choice input,
+.startsituatie-pagina .restauranttype input {
+  accent-color: #8e4146;
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.startsituatie-pagina .goal:hover,
+.startsituatie-pagina .choice:hover,
+.startsituatie-pagina .restauranttype:hover {
+  border-color: #8e4146;
+}
+
+.startsituatie-pagina .goal strong,
+.startsituatie-pagina .restauranttype strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.startsituatie-pagina .goal span,
+.startsituatie-pagina .restauranttype span {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.startsituatie-pagina .strategy-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.startsituatie-pagina .strategy {
+  background-color: #242526;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.startsituatie-pagina .strategy h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+.startsituatie-pagina .strategy-description {
+  color: #aaa;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+.startsituatie-pagina .choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.startsituatie-pagina .choice {
+  background-color: #191a1b;
+  border: 1px solid #383838;
+  border-radius: 7px;
+  padding: 12px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.startsituatie-pagina .choice strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.startsituatie-pagina .choice span {
+  color: #aaa;
+  font-size: 12px;
+}
+
+.startsituatie-pagina .button {
+  display: inline-block;
+  background-color: #6f3035;
+  color: white;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.startsituatie-pagina .button:hover {
+  background-color: #874047;
+}
+
+.startsituatie-pagina .note {
+  color: #999;
+  font-size: 12px;
+  margin-top: 12px;
+}
+
+.startsituatie-pagina .error {
+  color: #e59a9e;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.startsituatie-pagina footer {
+  text-align: center;
+  color: #777;
+  padding: 25px;
+  font-size: 12px;
+}
+
+@media (max-width: 750px) {
+  .startsituatie-pagina header {
+    padding: 18px 7%;
+  }
+
+  .startsituatie-pagina .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .startsituatie-pagina .goal-list,
+  .startsituatie-pagina .restaurantsoorten,
+  .startsituatie-pagina .choices {
+    grid-template-columns: 1fr;
+  }
+
+  .startsituatie-pagina .intro h1 {
+    font-size: 28px;
+  }
+}
