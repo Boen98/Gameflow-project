@@ -7,6 +7,7 @@ import LoginPagina from "./pages/LoginPagina";
 import RegistratiePagina from "./pages/RegistratiePagina";
 import Testpagina from "./pages/testpagina";
 import GameSessieAanmakenPagina from "./pages/GameSessieAanmakenPagina";
+import VragenRondePagina from "./pages/VragenRondePagina";
 
 function BeschermdePagina({ pad, children }) {
   const [bestemming, setBestemming] = useState(null);
@@ -97,10 +98,17 @@ export default function App() {
         path="/speler"
         element={
           <BeschermdePagina key="speler" pad="/speler">
-            <Testpagina />
+            <VragenRondePagina />
           </BeschermdePagina>
         }
       />
+
+      <Route 
+        path="/test" element={
+          <BeschermdePagina key="test" pad="/speler">
+              <Testpagina />
+          </BeschermdePagina>
+      } />
 
       <Route
         path="/test"

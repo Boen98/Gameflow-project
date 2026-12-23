@@ -10,6 +10,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<ITeamStore, EfTeamStore>();
 builder.Services.AddScoped<IGameSessieStore, EfGameSessieStore>();
 builder.Services.AddScoped<IUserStore, EfUserStore>();
+builder.Services.AddScoped<IVraagStore, EfVraagStore>();
 
 var connectionString =
     builder.Configuration.GetConnectionString("Database");
@@ -56,6 +57,7 @@ app.MapMaakSpelerEndpoint();
 app.MapTeamEndpoints();
 app.MapGameSessiesEndpoints();
 app.MapUserEndpoints();
+app.MapVragenEndpoints();
 
 await DbSeeder.SeedAsync(app.Services);
 
