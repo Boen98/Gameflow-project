@@ -39,6 +39,6 @@ public class DbSeeder
 
         var db = scope.ServiceProvider.GetRequiredService<GameFlowDb>();
 
-        await VraagSeeder.SeedAsync(db);
+        await VraagSeeder.seedAsync(db);
     }
 }

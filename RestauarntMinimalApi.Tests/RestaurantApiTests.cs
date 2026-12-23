@@ -61,6 +61,18 @@ public class unitTests
     }
 
     [Fact]
+public void Ronde2_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
+{
+    var vragen = VraagSeeder.MaakRonde2();
+
+    Assert.Equal(6, vragen.Count);
+    Assert.All(vragen.GroupBy(v => v.Categorie), groep => Assert.Equal(2, groep.Count()));
+    Assert.Equal(6, vragen.Select(v => v.Beslissing).Distinct().Count());
+    Assert.All(vragen, v => Assert.True(v.Min < v.Max));
+}
+
+
+    [Fact]
      public async Task GeefEenLegeLijstTerugAlsErGeenTeamsZijn()
     {
         var fakeStore = new FakeTeamStore{
