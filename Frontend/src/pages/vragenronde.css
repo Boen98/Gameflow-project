@@ -1,0 +1,170 @@
+
+.vragenpagina {
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: #080808;
+    padding: 45px 20px;
+    color: #f5f5f5;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.vragenpagina h1 {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 0 0 12px;
+}
+
+.vragenpagina h1::after {
+    content: "";
+    display: block;
+    width: 55px;
+    height: 3px;
+    background-color: #b91c1c;
+    margin: 12px auto 0;
+    border-radius: 5px;
+}
+
+.vragen-omschrijving {
+    text-align: center;
+    color: #aaa;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 18px 0 35px;
+}
+
+.vragenformulier {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 25px;
+    background-color: #140e10;
+    border-radius: 14px;
+    border: 1px solid #57202a;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+}
+
+.vraagkaart {
+    background-color: #20191b;
+    border: 1px solid #38282c;
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 18px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.vraagkaart:hover {
+    border-color: #71313b;
+    background-color: #251b1e;
+}
+
+.vraagkaart:last-of-type {
+    margin-bottom: 0;
+}
+
+.vraagkaart h2 {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    color: #e87979;
+    background-color: rgba(185, 28, 28, 0.15);
+    padding: 6px 11px;
+    border-radius: 5px;
+    margin: 0 0 15px;
+}
+
+.vraagkaart p {
+    color: #f1eeee;
+    font-size: 16px;
+    line-height: 1.6;
+    margin: 0 0 22px;
+}
+
+.vraagkaart label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #c9c2c2;
+    margin-bottom: 10px;
+}
+
+.gekozen-waarde {
+    display: inline-block;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    background-color: #7f1d1d;
+    padding: 7px 13px;
+    border-radius: 7px;
+    margin-bottom: 17px;
+}
+
+.vraagkaart input[type="range"] {
+    display: block;
+    width: 100%;
+    height: 8px;
+    margin: 12px 0;
+    padding: 0;
+    accent-color: #dc2626;
+    cursor: pointer;
+}
+
+.slider-grenzen {
+    display: flex;
+    justify-content: space-between;
+    color: #999;
+    font-size: 13px;
+    margin-top: 12px;
+}
+
+.vraagkaart input:focus-visible {
+    outline: 2px solid #ef4444;
+    outline-offset: 6px;
+}
+
+.doorgaan-knop {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    margin-top: 25px;
+    background-color: #b91c1c;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.doorgaan-knop:hover {
+    background-color: #991b1b;
+}
+
+.doorgaan-knop:focus-visible {
+    outline: 2px solid #ef4444;
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .vragenpagina {
+        padding: 30px 12px;
+    }
+
+    .vragenpagina h1 {
+        font-size: 27px;
+    }
+
+    .vragenformulier {
+        padding: 14px;
+    }
+
+    .vraagkaart {
+        padding: 17px;
+    }
+
+    .vraagkaart p {
+        font-size: 15px;
+    }
+}

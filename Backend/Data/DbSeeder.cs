@@ -36,5 +36,9 @@ public class DbSeeder
         {
             await userManager.AddToRoleAsync(admin, adminRole);
         }
+
+        var db = scope.ServiceProvider.GetRequiredService<GameFlowDb>();
+
+        await VraagSeeder.seedAsync(db);
     }
 }
