@@ -229,7 +229,7 @@ export default function StartSituatiePagina() {
     setGekozenStrategie({ ...gekozenStrategie, [naam]: waarde });
   }
 
-  function startSimulatie() {
+  async function startSimulatie() {
     if (!gekozenType) {
       setFoutmelding("Kies eerst een restauranttype.");
       return;
@@ -251,11 +251,32 @@ export default function StartSituatiePagina() {
 
     setFoutmelding("");
 
-    const gameChoices = {
-      restauranttypeId: gekozenType.id,
-      goals: gekozenDoelen,
-      ...gekozenStrategie,
-    };
+    //checken wie het is
+    const me = await fetch(apiUrl + "/auth/me", { credentials: "include" });
+    const { teamId } = await me.json();
+
+    if (!teamId) {
+      setFoutmelding("Je zit nog niet in een team.");
+      return;
+    }
+
+    //restaurant type doorsturen
+    const antwoord = await fetch(apiUrl + `/teams/${teamId}/startsituatie`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ restauranttypeId: gekozenType.id }),
+    });
+
+    //catch
+    if (!antwoord.ok) {
+      const fout = await antwoord.json().catch(() => null);
+      setFoutmelding(typeof fout === "string" ? fout : "De startsituatie kon niet worden opgeslagen.",
+);
+      return;
+    }
+
+    const gameChoices = {restauranttypeId: gekozenType.id,goals: gekozenDoelen,...gekozenStrategie,};
 
     sessionStorage.setItem("gameChoices", JSON.stringify(gameChoices));
     navigate("/game");

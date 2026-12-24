@@ -287,6 +287,9 @@ namespace RestauarntMinimalApi.Migrations
                     b.Property<int>("GameSessieId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("RestauranttypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Teamcode")
                         .IsRequired()
                         .HasMaxLength(4)

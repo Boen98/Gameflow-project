@@ -1,0 +1,1 @@
+public record PostStartsituatieDTO(int RestauranttypeId);

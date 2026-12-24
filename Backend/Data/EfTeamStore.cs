@@ -132,5 +132,10 @@ public class EfTeamStore : ITeamStore
 
        return (true, "Je bent aan de team toegevoegd.");
     }
+    public async Task ZetRestauranttype(Team team, int restauranttypeId)
+{
+    team.RestauranttypeId = restauranttypeId;
+    await _db.SaveChangesAsync();
+}
 }
 
