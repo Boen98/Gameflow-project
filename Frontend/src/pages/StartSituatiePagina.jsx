@@ -152,12 +152,105 @@ const strategieen = [
     ],
   },
 ];
+async function haalTeamOp() {
+  const me = await fetch(apiUrl + "/auth/me", { credentials: "include" });
+  const { teamId } = await me.json();
 
+  if (!teamId) {
+    return null;
+  }
+
+  const antwoord = await fetch(apiUrl + `/teams/${teamId}`, {
+    credentials: "include",
+  });
+
+  if (!antwoord.ok) {
+    return null;
+  }
+
+  return await antwoord.json();
+}
+
+function Aftelklok({ deadline, resterendeSeconden, tijdIsOm }) {
+  if (tijdIsOm) {
+    return (
+      <p className="klok" role="status">
+        De tijd is om. Er is automatisch een restaurant voor jullie gekozen.
+      </p>
+    );
+  }
+
+  if (!deadline || resterendeSeconden === null) {
+    return null;
+  }
+
+  const minuten = Math.floor(resterendeSeconden / 60);
+  const seconden = String(resterendeSeconden % 60).padStart(2, "0");
+
+  return (
+    <p className="timer" role="timer">
+      {minuten}:{seconden}
+    </p>
+  );
+}
 const euro = new Intl.NumberFormat("nl-NL", {
   style: "currency",
   currency: "EUR",
   maximumFractionDigits: 0,
 });
+
+function StartSituatie({ gekozenType }) {
+  if (!gekozenType) {
+    return (
+      <p className="description">
+        Kies een restauranttype om je startsituatie te zien.
+      </p>
+    );
+  }
+
+  const capaciteit = gekozenType.capaciteit * aantalStartMedewerkers;
+
+  return (
+    <div className="stats">
+      <div className="stat">
+        <p>Startbudget</p>
+        <strong>{euro.format(gekozenType.startbudget)}</strong>
+      </div>
+      <div className="stat">
+        <p>Locatie</p>
+        <strong>Delft</strong>
+      </div>
+      <div className="stat">
+        <p>Verwachte klanten per ronde</p>
+        <strong>{gekozenType.vraag}</strong>
+      </div>
+      <div className="stat">
+        <p>Prijs per maaltijd</p>
+        <strong>{euro.format(gekozenType.prijs)}</strong>
+      </div>
+      <div className="stat">
+        <p>Inkoop per maaltijd</p>
+        <strong>{euro.format(gekozenType.inkoopprijs)}</strong>
+      </div>
+      <div className="stat">
+        <p>Capaciteit ({aantalStartMedewerkers} medewerkers)</p>
+        <strong>{capaciteit} maaltijden</strong>
+      </div>
+      <div className="stat">
+        <p>Vaste kosten per ronde</p>
+        <strong>{euro.format(gekozenType.vasteKosten)}</strong>
+      </div>
+      <div className="stat">
+        <p>Klanttevredenheid</p>
+        <strong>{gekozenType.startTevredenheid} / 100</strong>
+      </div>
+      <div className="stat">
+        <p>Duurzaamheid</p>
+        <strong>{gekozenType.startDuurzaamheid} / 100</strong>
+      </div>
+    </div>
+  );
+}
 
 export default function StartSituatiePagina() {
   const navigate = useNavigate();
@@ -169,6 +262,44 @@ export default function StartSituatiePagina() {
   const [gekozenDoelen, setGekozenDoelen] = useState([]);
   const [gekozenStrategie, setGekozenStrategie] = useState({});
   const [foutmelding, setFoutmelding] = useState("");
+  const [deadline, setDeadline] = useState(null);
+  const [resterendeSeconden, setResterendeSeconden] = useState(null);
+  const [tijdIsOm, setTijdIsOm] = useState(false);
+
+  useEffect(() => {
+    haalTeamOp().then((team) => {
+      if (team) {
+        setDeadline(team.startsituatieDeadline);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!deadline) {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      const seconden = Math.max(
+        0,
+        Math.ceil((Date.parse(deadline) - Date.now()) / 1000),
+      );
+      setResterendeSeconden(seconden);
+
+      if (seconden === 0) {
+        clearInterval(interval);
+
+        const team = await haalTeamOp();
+
+        if (team && team.restauranttypeId) {
+          setGekozenTypeId(team.restauranttypeId);
+          setTijdIsOm(true);
+        }
+      }
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [deadline]);
 
   useEffect(() => {
     let actief = true;
@@ -260,79 +391,36 @@ export default function StartSituatiePagina() {
       return;
     }
 
-    //restaurant type doorsturen
-    const antwoord = await fetch(apiUrl + `/teams/${teamId}/startsituatie`, {
-      method: "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ restauranttypeId: gekozenType.id }),
-    });
+    if (!tijdIsOm) {
+      const antwoord = await fetch(apiUrl + `/teams/${teamId}/startsituatie`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ restauranttypeId: gekozenType.id }),
+      });
 
-    //catch
-    if (!antwoord.ok) {
-      const fout = await antwoord.json().catch(() => null);
-      setFoutmelding(typeof fout === "string" ? fout : "De startsituatie kon niet worden opgeslagen.",
-);
-      return;
+      if (!antwoord.ok) {
+        const fout = await antwoord.json().catch(() => null);
+
+        let melding = "De startsituatie kon niet worden opgeslagen.";
+
+        if (typeof fout === "string") {
+          melding = fout;
+        }
+
+        setFoutmelding(melding);
+        return;
+      }
     }
 
-    const gameChoices = {restauranttypeId: gekozenType.id,goals: gekozenDoelen,...gekozenStrategie,};
+    const gameChoices = {
+      restauranttypeId: gekozenType.id,
+      goals: gekozenDoelen,
+      ...gekozenStrategie,
+    };
 
     sessionStorage.setItem("gameChoices", JSON.stringify(gameChoices));
     navigate("/game");
-  }
-
-  function StartSituatie({ gekozenType }) {
-    if (!gekozenType) {
-      return (
-        <p className="description">
-          Kies een restauranttype om je startsituatie te zien.
-        </p>
-      );
-    }
-
-    const capaciteit = gekozenType.capaciteit * aantalStartMedewerkers;
-
-    return (
-      <div className="stats">
-        <div className="stat">
-          <p>Startbudget</p>
-          <strong>{euro.format(gekozenType.startbudget)}</strong>
-        </div>
-        <div className="stat">
-          <p>Locatie</p>
-          <strong>Delft</strong>
-        </div>
-        <div className="stat">
-          <p>Verwachte klanten per ronde</p>
-          <strong>{gekozenType.vraag}</strong>
-        </div>
-        <div className="stat">
-          <p>Prijs per maaltijd</p>
-          <strong>{euro.format(gekozenType.prijs)}</strong>
-        </div>
-        <div className="stat">
-          <p>Inkoop per maaltijd</p>
-          <strong>{euro.format(gekozenType.inkoopprijs)}</strong>
-        </div>
-        <div className="stat">
-          <p>Capaciteit ({aantalStartMedewerkers} medewerkers)</p>
-          <strong>{capaciteit} maaltijden</strong>
-        </div>
-        <div className="stat">
-          <p>Vaste kosten per ronde</p>
-          <strong>{euro.format(gekozenType.vasteKosten)}</strong>
-        </div>
-        <div className="stat">
-          <p>Klanttevredenheid</p>
-          <strong>{gekozenType.startTevredenheid} / 100</strong>
-        </div>
-        <div className="stat">
-          <p>Duurzaamheid</p>
-          <strong>{gekozenType.startDuurzaamheid} / 100</strong>
-        </div>
-      </div>
-    );
   }
 
   return (
@@ -340,6 +428,12 @@ export default function StartSituatiePagina() {
       <header>
         <div className="logo">PANDA RESTAURANT</div>
       </header>
+
+      <Aftelklok
+        deadline={deadline}
+        resterendeSeconden={resterendeSeconden}
+        tijdIsOm={tijdIsOm}
+      />
 
       <main className="container">
         <section className="intro">
