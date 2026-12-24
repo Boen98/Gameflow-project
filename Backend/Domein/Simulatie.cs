@@ -16,4 +16,27 @@ public static class Simulatie
 
         return (gasten, bezetting);
     }
+
+    /// <summary>
+    /// Berekent de omzet, kosten, winst en de nieuwe kasstand voor één ronde.
+    /// </summary>
+    public static (decimal Omzet, decimal Kosten, decimal Winst, decimal Cash) BerekenFinancien(
+        int gasten, decimal menuprijs, decimal kostprijs, decimal personeelskosten, decimal budgetkosten, decimal vorigeCash)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(gasten);
+        ArgumentOutOfRangeException.ThrowIfNegative(menuprijs);
+        ArgumentOutOfRangeException.ThrowIfNegative(kostprijs);
+        ArgumentOutOfRangeException.ThrowIfNegative(personeelskosten);
+        ArgumentOutOfRangeException.ThrowIfNegative(budgetkosten);
+
+        decimal omzet = gasten * menuprijs;
+        // De kostprijs geldt per bediende gast. Budgetkosten omvatten marketing en de overige budgetuitgaven.
+        decimal kosten = gasten * kostprijs + personeelskosten + budgetkosten;
+        decimal winst = omzet - kosten;
+
+        // Een verlies verlaagt de kas en kan tot een negatief kassaldo leiden.
+        decimal cash = vorigeCash + winst;
+
+        return (omzet, kosten, winst, cash);
+    }
 }

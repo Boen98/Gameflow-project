@@ -21,6 +21,32 @@ public class unitTests
     }
 
     [Fact]
+    public void BerekenFinancien_TrektKostenVanOmzetAfEnWerktKasBij()
+    {
+        // Zestig gasten betalen € 12 en kosten elk € 4. Personeel en budgetten kosten samen € 400.
+        var (omzet, kosten, winst, cash) = Simulatie.BerekenFinancien(
+            gasten: 60, menuprijs: 12m, kostprijs: 4m, personeelskosten: 300m, budgetkosten: 100m, vorigeCash: 2_000m);
+
+        Assert.Equal(720m, omzet);
+        Assert.Equal(640m, kosten);
+        Assert.Equal(omzet - kosten, winst);
+        Assert.Equal(2_080m, cash);
+    }
+
+    [Fact]
+    public void BerekenFinancien_TeltPersoneelEnBudgetkostenOokZonderGasten()
+    {
+        // Bij nul gasten zijn er geen omzet en geen kosten per gast, maar de andere uitgaven blijven staan.
+        var (omzet, kosten, winst, cash) = Simulatie.BerekenFinancien(
+            gasten: 0, menuprijs: 12m, kostprijs: 4m, personeelskosten: 300m, budgetkosten: 100m, vorigeCash: 50m);
+
+        Assert.Equal(0m, omzet);
+        Assert.Equal(400m, kosten);
+        Assert.Equal(-400m, winst);
+        Assert.Equal(-350m, cash);
+    }
+
+    [Fact]
     public void Punten_OpOfBovenDeNorm_GeeftMaximum()
     {
         // De basiswinst van fastfood is € 220, dus 120% is € 264.
