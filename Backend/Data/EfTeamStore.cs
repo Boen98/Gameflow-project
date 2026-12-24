@@ -137,5 +137,39 @@ public class EfTeamStore : ITeamStore
     team.RestauranttypeId = restauranttypeId;
     await _db.SaveChangesAsync();
 }
+
+public async Task VulStartsituatieAan(int teamId)
+{
+    var team = await _db.teams.FirstOrDefaultAsync(team => team.Id == teamId);
+
+    if (team is null || team.RestauranttypeId is not null)
+    {
+        return;
+    }
+
+    var gameSessie = await _db.gameSessies.FirstOrDefaultAsync(gamesessie => gamesessie.GameSessieId == team.GameSessieId);
+
+    if (gameSessie is null)
+    {
+        return;
+    }
+
+    var deadline = gameSessie.StartsituatieDeadline();
+
+    if (deadline is null || DateTime.UtcNow < deadline)
+    {
+        return;
+    }
+
+    var restauranttypeIds = await _db.Restauranttypes.Select(restauranttype => restauranttype.Id).ToListAsync();
+
+    if (restauranttypeIds.Count == 0)
+    {
+        return;
+    }
+
+    team.RestauranttypeId = restauranttypeIds[Random.Shared.Next(restauranttypeIds.Count)];
+    await _db.SaveChangesAsync();
+}
 }
 

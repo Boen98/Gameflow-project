@@ -11,4 +11,6 @@ public interface ITeamStore
    Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId);
 
    Task ZetRestauranttype(Team team, int restauranttypeId);
+
+   Task VulStartsituatieAan(int teamId);
 } 
