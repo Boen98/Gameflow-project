@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualBasic;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -71,12 +72,19 @@ await using (var scope = app.Services.CreateAsyncScope())
 
 app.MapGet(
     "/auth/me",
-    (System.Security.Claims.ClaimsPrincipal gebruiker) =>
-        Results.Ok(new
+    async (System.Security.Claims.ClaimsPrincipal gebruiker, UserManager<User> userManager, GameFlowDb db) =>
+    {
+        // Zoek het team waar deze gebruiker lid van is (null als er geen is)
+        var userId = userManager.GetUserId(gebruiker);
+        var team = await db.teams.FirstOrDefaultAsync(t => t.Leden.Any(l => l.UserID == userId));
+
+        return Results.Ok(new
         {
             isAdmin = gebruiker.IsInRole("Admin"),
-            isSpeler = gebruiker.IsInRole("Speler")
-        }))
+            isSpeler = gebruiker.IsInRole("Speler"),
+            teamId = team?.Id
+        });
+    })
     .RequireAuthorization();
 
 app.Run();

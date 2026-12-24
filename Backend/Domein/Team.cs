@@ -7,4 +7,5 @@ public string Afbeelding { get; set; } = "";
 public string Alt { get; set; } = "";
 public List<TeamLid> Leden { get; set;}
 public int GameSessieId { get; set; }
+public int? RestauranttypeId { get; set; }
 }
