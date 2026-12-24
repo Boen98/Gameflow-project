@@ -4,6 +4,19 @@ using Xunit;
 public class unitTests
 
 {
+    [Theory]
+    [InlineData(120, 90, 90, 100)]
+    [InlineData(45, 90, 45, 50)]
+    [InlineData(120, 0, 0, 0)]
+    public void BerekenBezetting_BegrenstGastenTotCapaciteit(
+        int vraag, int capaciteit, int verwachteGasten, int verwachtPercentage)
+    {
+        var (gasten, bezetting) = Simulatie.BerekenBezetting(vraag, capaciteit);
+
+        Assert.Equal(verwachteGasten, gasten);
+        Assert.Equal(verwachtPercentage / 100m, bezetting);
+    }
+
     [Fact]
     public void Punten_OpOfBovenDeNorm_GeeftMaximum()
     {
@@ -46,6 +59,12 @@ public class unitTests
         public Task<bool> DeleteTeam(int id) => Task.FromResult(false);
 
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
+
+        public Task ZetRestauranttype(Team team, int restauranttypeId)
+        {
+            team.RestauranttypeId = restauranttypeId;
+            return Task.CompletedTask;
+        }
     }
     
         [Fact]
