@@ -5,8 +5,11 @@ public class unitTests
 
 {
     [Theory]
+    // Meer vraag dan beschikbare plaatsen: het restaurant zit vol.
     [InlineData(120, 90, 90, 100)]
+    // Minder vraag dan beschikbare plaatsen: alleen de helft is bezet.
     [InlineData(45, 90, 45, 50)]
+    // Zonder capaciteit kunnen we geen gasten bedienen en blijft de bezetting nul.
     [InlineData(120, 0, 0, 0)]
     public void BerekenBezetting_BegrenstGastenTotCapaciteit(
         int vraag, int capaciteit, int verwachteGasten, int verwachtPercentage)
