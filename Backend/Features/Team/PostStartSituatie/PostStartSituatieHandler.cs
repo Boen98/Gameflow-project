@@ -20,6 +20,8 @@ public static class PostStartsituatieHandler
             return Results.Forbid();
         }
 
+        await teamStore.VulStartsituatieAan(teamId);
+
         // Is de sessie gestart?
         var gamesessie = await gameSessieStore.GetGameSessie(team.GameSessieId);
 
