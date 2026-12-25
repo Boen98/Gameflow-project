@@ -6,6 +6,6 @@ public static class GetVragenRondeEndpoint
         return app.MapGet(
             "/vragen/ronde/{rondeNummer}",
             GetVragenRondeHandler.Handle)
-            .RequireAuthorization("IsPlayer");
+            .RequireAuthorization("canManageGameSessions");
     }
 }

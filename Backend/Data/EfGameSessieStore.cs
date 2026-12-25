@@ -46,4 +46,8 @@ public async Task<GameSessie> PostGameSessie(int startSituatieTijd,int aantalIng
 
         return gameSessie;
     }
+    public async Task<List<Ronde>> GetRondes(int gameSessieId)
+    {
+    return await _db.rondes.Where(r => r.GameSessieId == gameSessieId).ToListAsync();
+    }
 }
