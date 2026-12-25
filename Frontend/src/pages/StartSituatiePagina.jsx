@@ -1,7 +1,7 @@
 import "./startsituatie.css";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { apiUrl } from "../account";
+import { apiUrl, haalAccountOp } from "../account";
 
 const aantalStartMedewerkers = 3;
 const maximumAantalDoelen = 3;
@@ -251,14 +251,26 @@ export default function StartSituatiePagina() {
 
     setFoutmelding("");
 
-    //checken wie het is
-    const me = await fetch(apiUrl + "/auth/me", { credentials: "include" });
-    const { teamId } = await me.json();
+   let account;
 
-    if (!teamId) {
-      setFoutmelding("Je zit nog niet in een team.");
-      return;
-    }
+try {
+  account = await haalAccountOp();
+} catch (error) {
+  setFoutmelding(error.message);
+  return;
+}
+
+if (account === null) {
+  navigate("/", { replace: true });
+  return;
+}
+
+const { teamId } = account;
+
+if (teamId === null) {
+  setFoutmelding("Je zit nog niet in een team.");
+  return;
+}
 
     //restaurant type doorsturen
     const antwoord = await fetch(apiUrl + `/teams/${teamId}/startsituatie`, {

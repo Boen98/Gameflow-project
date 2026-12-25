@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, Route, Routes } from "react-router";
-import { haalBestemmingOp } from "./account";
+import { Link, Navigate, Route, Routes, useNavigate } from "react-router";
+import { haalBestemmingOp, logUit } from "./account";
 
 import JoinTeamPagina from "./pages/JoinTeamPagina";
 import LoginPagina from "./pages/LoginPagina";
@@ -9,6 +9,35 @@ import Testpagina from "./pages/testpagina";
 import GameSessieAanmakenPagina from "./pages/GameSessieAanmakenPagina";
 import StartSituatiePagina from "./pages/StartSituatiePagina";
 import VragenRondePagina from "./pages/VragenRondePagina";
+
+function UitlogKnop() {
+  const navigate = useNavigate();
+  const [bezig, setBezig] = useState(false);
+  const [fout, setFout] = useState("");
+
+  async function uitloggen() {
+    setFout("");
+    setBezig(true);
+
+    try {
+      await logUit();
+      navigate("/", { replace: true });
+    } catch (error) {
+      setFout(error.message);
+    } finally {
+      setBezig(false);
+    }
+  }
+
+  return (
+    <div>
+      <button type="button" onClick={uitloggen} disabled={bezig}>
+        {bezig ? "Uitloggen…" : "Uitloggen"}
+      </button>
+      {fout && <p role="alert">{fout}</p>}
+    </div>
+  );
+}
 
 function BeschermdePagina({ pad, children }) {
   const [bestemming, setBestemming] = useState(null);
@@ -51,7 +80,12 @@ function BeschermdePagina({ pad, children }) {
     return <Navigate to={bestemming} replace />;
   }
 
-  return children;
+  return (
+  <>
+    {pad === "/speler" && <UitlogKnop />}
+    {children}
+  </>
+);
 }
 
 export default function App() {

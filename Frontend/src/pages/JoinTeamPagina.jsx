@@ -1,6 +1,6 @@
 import "./startscherm.css";
 import { useState } from "react";
-import { apiUrl, haalBestemmingOp } from "../account";
+import { apiUrl, haalBestemmingOp, logUit } from "../account";
 import { useNavigate } from "react-router";
 
 export default function JoinTeamPagina() {
@@ -54,24 +54,16 @@ navigate(bestemming, { replace: true });
     }
   }
 
-  async function uitloggen() {
-    try {
-      const response = await fetch(apiUrl + "/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
+async function uitloggen() {
+  setFoutmelding("");
 
-      if (!response.ok) {
-        const data = await response.text();
-        setFoutmelding(data || "Uitloggen is mislukt.");
-        return;
-      }
-
-      navigate("/", { replace: true });
-    } catch (error) {
-      setFoutmelding(error.message);
-    }
+  try {
+    await logUit();
+    navigate("/", { replace: true });
+  } catch (error) {
+    setFoutmelding(error.message);
   }
+}
 
   return (
     <div className="vakje">
