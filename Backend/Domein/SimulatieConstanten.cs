@@ -13,6 +13,9 @@ internal static class SimulatieConstanten
     public const decimal MarketingBudgetschaal = 1_000m;
     public const decimal MaximaleMarketingtoename = 0.25m;
 
+    // Volgens §2 van het spelontwerp kost elke medewerker € 100 per ronde.
+    public const decimal LoonPerMedewerkerPerRonde = 100m;
+
     // Volgens §6.2 telt elke € 20 kwaliteitsbudget als één punt klanttevredenheid.
     public const decimal KwaliteitsbudgetPerPunt = 20m;
     public const decimal LagePrijsbonus = 3m;

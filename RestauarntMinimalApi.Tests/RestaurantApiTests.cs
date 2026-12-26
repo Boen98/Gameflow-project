@@ -27,6 +27,24 @@ public class unitTests
     }
 
     [Theory]
+    [InlineData(2, 60, 200, 540)]
+    [InlineData(3, 90, 300, 760)]
+    public void BerekenPersoneel_LevertCapaciteitEnLoonkostenVoorDeRonde(
+        int medewerkers, int verwachteGasten, int verwachtLoon, int verwachteKosten)
+    {
+        // Bij fastfood kan één medewerker 30 gasten bedienen. Bij 90 vraag bepaalt de bezetting van het personeel de verkoop.
+        var (capaciteit, personeelskosten) = Simulatie.BerekenPersoneel(medewerkers, capaciteitPerMedewerker: 30);
+        var (gasten, _) = Simulatie.BerekenBezetting(vraag: 90, capaciteit: capaciteit);
+        var (_, kosten, _, _) = Simulatie.BerekenFinancien(
+            gasten, menuprijs: 12m, kostprijs: 4m, personeelskosten: personeelskosten, budgetkosten: 100m, vorigeCash: 2_000m);
+
+        Assert.Equal(verwachteGasten, capaciteit);
+        Assert.Equal(verwachteGasten, gasten);
+        Assert.Equal((decimal)verwachtLoon, personeelskosten);
+        Assert.Equal((decimal)verwachteKosten, kosten);
+    }
+
+    [Theory]
     // Meer vraag dan beschikbare plaatsen: het restaurant zit vol.
     [InlineData(120, 90, 90, 100)]
     // Minder vraag dan beschikbare plaatsen: alleen de helft is bezet.

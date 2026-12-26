@@ -22,6 +22,22 @@ public static class Simulatie
     }
 
     /// <summary>
+    /// Zet de gekozen personeelsbezetting om in de gastencapaciteit en loonkosten voor deze ronde.
+    /// </summary>
+    public static (int Capaciteit, decimal Personeelskosten) BerekenPersoneel(
+        int aantalMedewerkers, int capaciteitPerMedewerker)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(aantalMedewerkers);
+        ArgumentOutOfRangeException.ThrowIfNegative(capaciteitPerMedewerker);
+
+        // De capaciteit per medewerker komt uit het restauranttype. Het loon is voor elk type gelijk.
+        int capaciteit = checked(aantalMedewerkers * capaciteitPerMedewerker);
+        decimal personeelskosten = aantalMedewerkers * SimulatieConstanten.LoonPerMedewerkerPerRonde;
+
+        return (capaciteit, personeelskosten);
+    }
+
+    /// <summary>
     /// Berekent het aantal gasten dat het restaurant kan bedienen en de bezettingsgraad voor de ronde.
     /// </summary>
     public static (int Gasten, decimal Bezetting) BerekenBezetting(int vraag, int capaciteit)
