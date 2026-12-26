@@ -3,9 +3,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { apiUrl } from "../account";
 
+// Elk restaurant begint met 3 medewerkers
 const aantalStartMedewerkers = 3;
+// Een speler kiest precies 3 doelen
 const maximumAantalDoelen = 3;
 
+
+// Alle doelen waaruit de speler kan kiezen
 const doelen = [
   {
     waarde: "customer-satisfaction",
@@ -39,6 +43,7 @@ const doelen = [
   },
 ];
 
+// Per onderdeel kiest de speler één van de drie opties
 const strategieen = [
   {
     naam: "price",
@@ -153,21 +158,26 @@ const strategieen = [
   },
 ];
 
+// Geeft een willekeurig item uit een lijst terug
 function kiesWillekeurig(lijst) {
   return lijst[Math.floor(Math.random() * lijst.length)];
 }
 
+// Vult de doelen aan tot er 3 zijn, eigen keuzes blijven staan
 function vulDoelenAan(gekozenDoelen) {
+  // Doelen die nog niet gekozen zijn, in willekeurige volgorde
   const overigeDoelen = doelen
     .map((doel) => doel.waarde)
     .filter((waarde) => !gekozenDoelen.includes(waarde))
     .sort(() => Math.random() - 0.5);
 
+  // Hoeveel doelen er nog bij moeten
   const aantalNodig = maximumAantalDoelen - gekozenDoelen.length;
 
   return [...gekozenDoelen, ...overigeDoelen.slice(0, aantalNodig)];
 }
 
+// Kiest per onderdeel een willekeurige optie als er nog niets gekozen is
 function vulStrategieAan(gekozenStrategie) {
   const nieuweStrategie = { ...gekozenStrategie };
 
@@ -180,7 +190,9 @@ function vulStrategieAan(gekozenStrategie) {
   return nieuweStrategie;
 }
 
+// Haalt het team van de ingelogde speler op, met de deadline en het gekozen type
 async function haalTeamOp() {
+  // Eerst opvragen in welk team de speler zit
   const me = await fetch(apiUrl + "/auth/me", { credentials: "include" });
   const { teamId } = await me.json();
 
@@ -199,6 +211,7 @@ async function haalTeamOp() {
   return await antwoord.json();
 }
 
+// Toont de resterende tijd, of een melding als de tijd om is
 function Aftelklok({ deadline, resterendeSeconden, tijdIsOm }) {
   if (tijdIsOm) {
     return (
@@ -208,10 +221,12 @@ function Aftelklok({ deadline, resterendeSeconden, tijdIsOm }) {
     );
   }
 
+  // Geen timer of nog niet afgeteld? Dan niets tonen
   if (!deadline || resterendeSeconden === null) {
     return null;
   }
 
+  // Seconden omzetten naar minuten:seconden, bijvoorbeeld 2:05
   const minuten = Math.floor(resterendeSeconden / 60);
   const seconden = String(resterendeSeconden % 60).padStart(2, "0");
 
@@ -221,12 +236,15 @@ function Aftelklok({ deadline, resterendeSeconden, tijdIsOm }) {
     </p>
   );
 }
+
+// Bedragen tonen als euro's, bijvoorbeeld € 2.000
 const euro = new Intl.NumberFormat("nl-NL", {
   style: "currency",
   currency: "EUR",
   maximumFractionDigits: 0,
 });
 
+// Toont de startwaarden van het gekozen restauranttype
 function StartSituatie({ gekozenType }) {
   if (!gekozenType) {
     return (
@@ -236,6 +254,7 @@ function StartSituatie({ gekozenType }) {
     );
   }
 
+  // Totale capaciteit is capaciteit per medewerker keer het aantal medewerkers
   const capaciteit = gekozenType.capaciteit * aantalStartMedewerkers;
 
   return (
@@ -290,10 +309,12 @@ export default function StartSituatiePagina() {
   const [gekozenDoelen, setGekozenDoelen] = useState([]);
   const [gekozenStrategie, setGekozenStrategie] = useState({});
   const [foutmelding, setFoutmelding] = useState("");
+  // State voor de aftelklok
   const [deadline, setDeadline] = useState(null);
   const [resterendeSeconden, setResterendeSeconden] = useState(null);
   const [tijdIsOm, setTijdIsOm] = useState(false);
 
+  // Bij het openen van de pagina de deadline van het team ophalen
   useEffect(() => {
     haalTeamOp().then((team) => {
       if (team) {
@@ -302,11 +323,13 @@ export default function StartSituatiePagina() {
     });
   }, []);
 
+  // Aftelklok: zonder deadline is er geen timer
   useEffect(() => {
     if (!deadline) {
       return;
     }
 
+    // Elke seconde de resterende tijd uitrekenen
     const interval = setInterval(async () => {
       const seconden = Math.max(
         0,
@@ -314,12 +337,14 @@ export default function StartSituatiePagina() {
       );
       setResterendeSeconden(seconden);
 
+      // Tijd om: team opnieuw ophalen, de backend heeft dan een type gekozen
       if (seconden === 0) {
         clearInterval(interval);
 
         const team = await haalTeamOp();
 
         if (team && team.restauranttypeId) {
+          // Ontbrekende keuzes willekeurig invullen en alles vergrendelen
           setGekozenTypeId(team.restauranttypeId);
           setGekozenDoelen((huidigeDoelen) => vulDoelenAan(huidigeDoelen));
           setGekozenStrategie((huidigeStrategie) => vulStrategieAan(huidigeStrategie));
@@ -328,9 +353,11 @@ export default function StartSituatiePagina() {
       }
     }, 1000);
 
+    // Timer stoppen als de speler de pagina verlaat
     return () => clearInterval(interval);
   }, [deadline]);
 
+  // Bij het openen van de pagina alle restauranttypes ophalen
   useEffect(() => {
     let actief = true;
 
@@ -340,6 +367,7 @@ export default function StartSituatiePagina() {
           credentials: "include",
         });
 
+        // Niet ingelogd? Terug naar de loginpagina
         if (antwoord.status === 401) {
           navigate("/", { replace: true });
           return;
@@ -372,12 +400,15 @@ export default function StartSituatiePagina() {
     };
   }, [navigate]);
 
+  // Het restauranttype dat nu geselecteerd is
   const gekozenType = restauranttypes.find(
     (restauranttype) => restauranttype.id === gekozenTypeId,
   );
 
+  // Zijn er al 3 doelen gekozen?
   const maximumBereikt = gekozenDoelen.length >= maximumAantalDoelen;
 
+  // Doel aan- of uitvinken, maximaal 3
   function wisselDoel(waarde) {
     if (gekozenDoelen.includes(waarde)) {
       setGekozenDoelen(gekozenDoelen.filter((doel) => doel !== waarde));
@@ -386,10 +417,12 @@ export default function StartSituatiePagina() {
     }
   }
 
+  // Optie kiezen bij één onderdeel van de strategie
   function kiesStrategie(naam, waarde) {
     setGekozenStrategie({ ...gekozenStrategie, [naam]: waarde });
   }
 
+  // Controleert alle keuzes, slaat het type op en gaat naar het spel
   async function startSimulatie() {
     if (!gekozenType) {
       setFoutmelding("Kies eerst een restauranttype.");
@@ -421,6 +454,7 @@ export default function StartSituatiePagina() {
       return;
     }
 
+    // Na de deadline is het type al opgeslagen door de backend, dus niet opnieuw posten
     if (!tijdIsOm) {
       const antwoord = await fetch(apiUrl + `/teams/${teamId}/startsituatie`, {
         method: "POST",
@@ -430,6 +464,7 @@ export default function StartSituatiePagina() {
       });
 
       if (!antwoord.ok) {
+        // Foutmelding van de backend tonen als die er is
         const fout = await antwoord.json().catch(() => null);
 
         let melding = "De startsituatie kon niet worden opgeslagen.";
@@ -443,6 +478,7 @@ export default function StartSituatiePagina() {
       }
     }
 
+    // Keuzes bewaren voor de volgende pagina
     const gameChoices = {
       restauranttypeId: gekozenType.id,
       goals: gekozenDoelen,
@@ -459,6 +495,7 @@ export default function StartSituatiePagina() {
         <div className="logo">PANDA RESTAURANT</div>
       </header>
 
+      {/* Aftelklok of melding dat de tijd om is */}
       <Aftelklok
         deadline={deadline}
         resterendeSeconden={resterendeSeconden}
@@ -499,6 +536,7 @@ export default function StartSituatiePagina() {
             </p>
           )}
 
+          {/* Restauranttypes uit de API, vergrendeld als de tijd om is */}
           <div className="restaurantsoorten">
             {restauranttypes.map((restauranttype) => (
               <label className="restauranttype" key={restauranttype.id}>
@@ -525,6 +563,7 @@ export default function StartSituatiePagina() {
             Kies 3 doelen die je tijdens het spel wilt behalen.
           </p>
 
+          {/* Doelen, vergrendeld als de tijd om is of er al 3 gekozen zijn */}
           <div className="goal-list">
             {doelen.map((doel) => {
               const gekozen = gekozenDoelen.includes(doel.waarde);
@@ -560,6 +599,7 @@ export default function StartSituatiePagina() {
             wordt gerund.
           </p>
 
+          {/* Strategie per onderdeel, vergrendeld als de tijd om is */}
           <div className="strategy-list">
             {strategieen.map((strategie) => (
               <div className="strategy" key={strategie.naam}>
