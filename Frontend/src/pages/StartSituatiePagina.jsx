@@ -152,6 +152,34 @@ const strategieen = [
     ],
   },
 ];
+
+function kiesWillekeurig(lijst) {
+  return lijst[Math.floor(Math.random() * lijst.length)];
+}
+
+function vulDoelenAan(gekozenDoelen) {
+  const overigeDoelen = doelen
+    .map((doel) => doel.waarde)
+    .filter((waarde) => !gekozenDoelen.includes(waarde))
+    .sort(() => Math.random() - 0.5);
+
+  const aantalNodig = maximumAantalDoelen - gekozenDoelen.length;
+
+  return [...gekozenDoelen, ...overigeDoelen.slice(0, aantalNodig)];
+}
+
+function vulStrategieAan(gekozenStrategie) {
+  const nieuweStrategie = { ...gekozenStrategie };
+
+  for (const strategie of strategieen) {
+    if (!nieuweStrategie[strategie.naam]) {
+      nieuweStrategie[strategie.naam] = kiesWillekeurig(strategie.opties).waarde;
+    }
+  }
+
+  return nieuweStrategie;
+}
+
 async function haalTeamOp() {
   const me = await fetch(apiUrl + "/auth/me", { credentials: "include" });
   const { teamId } = await me.json();
@@ -293,6 +321,8 @@ export default function StartSituatiePagina() {
 
         if (team && team.restauranttypeId) {
           setGekozenTypeId(team.restauranttypeId);
+          setGekozenDoelen((huidigeDoelen) => vulDoelenAan(huidigeDoelen));
+          setGekozenStrategie((huidigeStrategie) => vulStrategieAan(huidigeStrategie));
           setTijdIsOm(true);
         }
       }
@@ -473,11 +503,12 @@ export default function StartSituatiePagina() {
             {restauranttypes.map((restauranttype) => (
               <label className="restauranttype" key={restauranttype.id}>
                 <input
-                  type="radio"
-                  name="restauranttype"
-                  value={restauranttype.id}
-                  checked={gekozenTypeId === restauranttype.id}
-                  onChange={() => setGekozenTypeId(restauranttype.id)}
+                type="radio"
+                name="restauranttype"
+                value={restauranttype.id}
+                checked={gekozenTypeId === restauranttype.id}
+                disabled={tijdIsOm}
+                onChange={() => setGekozenTypeId(restauranttype.id)}
                 />
                 <div>
                   <strong>{restauranttype.naam}</strong>
@@ -505,7 +536,7 @@ export default function StartSituatiePagina() {
                     name="goals"
                     value={doel.waarde}
                     checked={gekozen}
-                    disabled={!gekozen && maximumBereikt}
+                    disabled={tijdIsOm || (!gekozen && maximumBereikt)}
                     onChange={() => wisselDoel(doel.waarde)}
                   />
                   <div>
@@ -545,6 +576,7 @@ export default function StartSituatiePagina() {
                         checked={
                           gekozenStrategie[strategie.naam] === optie.waarde
                         }
+                        disabled={tijdIsOm}
                         onChange={() =>
                           kiesStrategie(strategie.naam, optie.waarde)
                         }

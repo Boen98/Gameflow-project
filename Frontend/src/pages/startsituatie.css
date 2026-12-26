@@ -1,3 +1,22 @@
+.startsituatie-pagina .choice:has(input:checked),
+.startsituatie-pagina .goal:has(input:checked),
+.startsituatie-pagina .restauranttype:has(input:checked) {
+  border-color: #8e4146;
+  background-color: #2b1d1f;
+}
+
+.startsituatie-pagina .choice:has(input:disabled),
+.startsituatie-pagina .goal:has(input:disabled),
+.startsituatie-pagina .restauranttype:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.startsituatie-pagina .choice:has(input:disabled:not(:checked)),
+.startsituatie-pagina .goal:has(input:disabled:not(:checked)),
+.startsituatie-pagina .restauranttype:has(input:disabled:not(:checked)) {
+  opacity: 0.5;
+}
+
 .startsituatie-pagina,
 .startsituatie-pagina * {
   margin: 0;
