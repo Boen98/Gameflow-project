@@ -9,6 +9,7 @@ import Testpagina from "./pages/testpagina";
 import GameSessieAanmakenPagina from "./pages/GameSessieAanmakenPagina";
 import StartSituatiePagina from "./pages/StartSituatiePagina";
 import VragenRondePagina from "./pages/VragenRondePagina";
+import DashboardPagina from "./pages/DashboardPagina";
 
 function BeschermdePagina({ pad, children }) {
   const [bestemming, setBestemming] = useState(null);
@@ -82,6 +83,15 @@ export default function App() {
 
                 <RegistratiePagina />
             </>
+        </BeschermdePagina>
+    }
+/>
+
+<Route
+    path="/dashboard-preview"
+    element={
+        <BeschermdePagina key="dashboard-preview" pad="/speler">
+            <DashboardPagina />
         </BeschermdePagina>
     }
 />

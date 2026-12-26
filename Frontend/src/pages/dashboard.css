@@ -1,0 +1,299 @@
+.dashboard-pagina {
+    min-height: 100vh;
+    box-sizing: border-box;
+    background: #080808;
+    padding: 40px;
+    color: #f5f5f5;
+    font-family: "Segoe UI", Arial, sans-serif;
+    text-align: left;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.dashboard-boventitel {
+    color: #e87979;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.dashboard-header h1 {
+    color: #fff;
+    font-size: 34px;
+    font-weight: 700;
+    margin: 0 0 12px;
+}
+
+.dashboard-omschrijving {
+    color: #aaa;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.dashboard-status {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    background: #20191b;
+    border: 1px solid #57202a;
+    border-radius: 9px;
+    padding: 15px 20px;
+    min-width: 130px;
+}
+
+.dashboard-status span {
+    color: #aaa;
+    font-size: 13px;
+}
+
+.dashboard-status strong {
+    color: #e87979;
+    font-size: 15px;
+}
+
+.dashboard-sectie {
+    margin-bottom: 35px;
+}
+
+.dashboard-sectie-kop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.dashboard-sectie-kop h2 {
+    color: #fff;
+    font-size: 23px;
+    font-weight: 700;
+    margin: 0 0 7px;
+}
+
+.dashboard-sectie-kop p {
+    color: #999;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.kpi-kaart {
+    position: relative;
+    background: #140e10;
+    border: 1px solid #57202a;
+    border-radius: 10px;
+    padding: 20px;
+    min-height: 145px;
+    transition: border-color 0.2s ease;
+}
+
+.kpi-kaart:hover {
+    border-color: #b91c1c;
+}
+
+.kpi-indicator {
+    display: block;
+    width: 8px;
+    height: 8px;
+    background: #b91c1c;
+    border-radius: 50%;
+    margin-bottom: 13px;
+}
+
+.kpi-kaart h3 {
+    color: #ddd;
+    font-size: 14px;
+    font-weight: 600;
+    margin: 0 0 12px;
+}
+
+.kpi-waarde {
+    display: block;
+    color: #fff;
+    font-size: 27px;
+    margin-bottom: 7px;
+}
+
+.kpi-kaart p {
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.kpi-kaart small {
+    color: #777;
+    font-size: 11px;
+}
+
+.voortgang-sectie {
+    background: #140e10;
+    border: 1px solid #57202a;
+    border-radius: 12px;
+    padding: 25px;
+}
+
+.voortgang-sectie .dashboard-sectie-kop {
+    margin-bottom: 25px;
+}
+
+.voortgang-label {
+    color: #e87979;
+    background: rgba(185, 28, 28, 0.15);
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.spelstappen {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.spelstap {
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+    background: #20191b;
+    border: 1px solid #38282c;
+    border-radius: 9px;
+    padding: 20px;
+}
+
+.spelstap-actief {
+    border-color: #8d2935;
+}
+
+.stap-nummer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #7f1d1d;
+    color: #fff;
+    font-weight: 700;
+}
+
+.spelstap-vergrendeld .stap-nummer {
+    background: #393234;
+    color: #999;
+}
+
+.stap-inhoud {
+    flex: 1;
+}
+
+.stap-status {
+    display: block;
+    color: #e87979;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.spelstap-vergrendeld .stap-status {
+    color: #888;
+}
+
+.stap-inhoud h3 {
+    color: #fff;
+    font-size: 17px;
+    margin: 0 0 7px;
+}
+
+.stap-inhoud p {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.stap-knop {
+    background: #b91c1c;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.stap-knop:hover {
+    background: #991b1b;
+}
+
+.stap-knop span {
+    margin-left: 12px;
+}
+
+.slot-icoon {
+    color: #999;
+    background: #30292b;
+    border-radius: 5px;
+    padding: 6px 9px;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+@media (max-width: 850px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard-pagina {
+        padding: 25px 15px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 27px;
+    }
+
+    .kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .voortgang-sectie {
+        padding: 16px;
+    }
+
+    .dashboard-sectie-kop {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .spelstap {
+        padding: 15px;
+        gap: 12px;
+    }
+
+    .slot-icoon {
+        font-size: 10px;
+    }
+}
