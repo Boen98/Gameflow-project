@@ -203,7 +203,7 @@ function Aftelklok({ deadline, resterendeSeconden, tijdIsOm }) {
   if (tijdIsOm) {
     return (
       <p className="klok" role="status">
-        De tijd is om. Er is automatisch een restaurant voor jullie gekozen.
+        De tijd is om. De overige keuzes zijn automatisch voor je ingevuld.
       </p>
     );
   }
