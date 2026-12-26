@@ -16,6 +16,29 @@ internal static class SimulatieConstanten
     // Volgens §2 van het spelontwerp kost elke medewerker € 100 per ronde.
     public const decimal LoonPerMedewerkerPerRonde = 100m;
 
+    // In de standaardronde werken drie medewerkers.
+    public const int StandaardAantalMedewerkers = 3;
+
+    // Basisvraag en inkoopprijs per gast uit §2 van het spelontwerp.
+    public const int FastfoodBasisvraag = 90;
+    public const decimal FastfoodKostprijs = 4m;
+    public const int CafeBasisvraag = 75;
+    public const decimal CafeKostprijs = 3m;
+    public const int BistroBasisvraag = 60;
+    public const decimal BistroKostprijs = 8m;
+    public const int LuxeRestaurantBasisvraag = 40;
+    public const decimal LuxeRestaurantKostprijs = 15m;
+    public const int FoodtruckBasisvraag = 65;
+    public const decimal FoodtruckKostprijs = 5m;
+
+    // Voorlopig wordt het inkoopoverschot omgezet in de kwaliteitsstappen van € 0, € 50 en € 100.
+    public const decimal KwaliteitsbudgetStap = 50m;
+    public const decimal MaximaalKwaliteitsbudget = 100m;
+
+    // Voorlopige duurzaamheidsregel: € 100 per punt op een schaal van 0 tot 100.
+    public const decimal DuurzaamheidsbudgetPerPunt = 100m;
+    public const decimal MaximaleDuurzaamheid = 100m;
+
     // Volgens §6.2 telt elke € 20 kwaliteitsbudget als één punt klanttevredenheid.
     public const decimal KwaliteitsbudgetPerPunt = 20m;
     public const decimal LagePrijsbonus = 3m;

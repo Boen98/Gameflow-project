@@ -1,6 +1,74 @@
 public static class Simulatie
 {
     /// <summary>
+    /// Berekent één ronde en geeft de resultaten en de bijgewerkte restaurantstand terug.
+    /// </summary>
+    public static (
+        int Vraag, int Gasten, decimal Bezetting, decimal Omzet, decimal Kosten, decimal Winst, SimulatieStand NieuweStand)
+        BerekenRonde(SimulatieStand vorigeStand, IReadOnlyList<(Beslissing Type, decimal Waarde)> beslissingen)
+    {
+        var restauranttype = vorigeStand.Restauranttype;
+        var bedragen = beslissingen.ToDictionary(keuze => keuze.Type, keuze => keuze.Waarde);
+
+        // De standaardronde gebruikt de normale menuprijs, drie medewerkers en geen extra budgetuitgaven.
+        decimal menuprijs = bedragen.GetValueOrDefault(Beslissing.Menuprijs, restauranttype.Prijs);
+        decimal marketingbudget = bedragen.GetValueOrDefault(Beslissing.Marketingbudget);
+        decimal medewerkers = bedragen.GetValueOrDefault(Beslissing.Personeel, SimulatieConstanten.StandaardAantalMedewerkers);
+        if (medewerkers != decimal.Truncate(medewerkers))
+        {
+            throw new ArgumentException("Personeel moet een heel aantal medewerkers zijn.", nameof(beslissingen));
+        }
+
+        decimal inkoopbudget = bedragen.GetValueOrDefault(Beslissing.Inkoopbudget);
+        decimal duurzaamheidsbudget = bedragen.GetValueOrDefault(Beslissing.Duurzaamheidsbudget);
+        decimal investering = bedragen.GetValueOrDefault(Beslissing.Investering);
+        ArgumentOutOfRangeException.ThrowIfNegative(inkoopbudget);
+        ArgumentOutOfRangeException.ThrowIfNegative(duurzaamheidsbudget);
+        ArgumentOutOfRangeException.ThrowIfNegative(investering);
+
+        decimal relatieveMenuprijs = BepaalMenuprijsverhouding(menuprijs, restauranttype.Prijs);
+        int vraag = BerekenVraag(restauranttype.Vraag, marketingbudget, relatieveMenuprijs);
+        var (capaciteit, personeelskosten) = BerekenPersoneel((int)medewerkers, restauranttype.Capaciteit);
+        var (gasten, bezetting) = BerekenBezetting(vraag, capaciteit);
+        // Voorlopige inkoopregel: betaal eerst de ingrediënten per gast. Gebruik het budgetoverschot voor de hoogst betaalbare kwaliteitsstap.
+        decimal budgetVoorKwaliteit = Math.Clamp(inkoopbudget - gasten * restauranttype.Inkoopprijs,
+            0m, SimulatieConstanten.MaximaalKwaliteitsbudget);
+        decimal kwaliteitsbudget = Math.Floor(budgetVoorKwaliteit / SimulatieConstanten.KwaliteitsbudgetStap)
+            * SimulatieConstanten.KwaliteitsbudgetStap;
+        decimal tevredenheid = BerekenTevredenheid(vorigeStand.Tevredenheid, vraag, gasten, relatieveMenuprijs, kwaliteitsbudget);
+
+        // BerekenFinancien telt de ingrediënten per gast. Voeg alleen de werkelijk gekozen kwaliteitsstap toe.
+        decimal budgetkosten = restauranttype.VasteKosten + marketingbudget + kwaliteitsbudget + duurzaamheidsbudget + investering;
+        var (omzet, kosten, winst, cash) = BerekenFinancien(
+            gasten, menuprijs, restauranttype.Inkoopprijs, personeelskosten, budgetkosten, vorigeStand.Cash);
+
+        // Voorlopige duurzaamheidsregel: € 100 duurzaamheidsbudget levert één punt op, tot maximaal 100 punten.
+        decimal duurzaamheid = Math.Clamp(vorigeStand.Duurzaamheid + duurzaamheidsbudget / SimulatieConstanten.DuurzaamheidsbudgetPerPunt,
+            0m, SimulatieConstanten.MaximaleDuurzaamheid);
+        var nieuweStand = vorigeStand with
+        {
+            Cash = cash,
+            Tevredenheid = tevredenheid,
+            Duurzaamheid = duurzaamheid,
+            Capaciteit = capaciteit
+        };
+        return (vraag, gasten, bezetting, omzet, kosten, winst, nieuweStand);
+    }
+
+    /// <summary>
+    /// Geeft de drie menuprijzen in euro's op basis van §6 van het spelontwerp.
+    /// </summary>
+    public static (decimal Laag, decimal Normaal, decimal Hoog) BerekenMenuprijzen(decimal basisprijs)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(basisprijs);
+
+        return (
+            Math.Round(basisprijs * SimulatieConstanten.LageMenuprijs, 2, MidpointRounding.AwayFromZero),
+            basisprijs,
+            Math.Round(basisprijs * SimulatieConstanten.HogeMenuprijs, 2, MidpointRounding.AwayFromZero));
+    }
+
+    /// <summary>
     /// Berekent de vraag op basis van de basisvraag, het marketingbudget en het gekozen prijsniveau.
     /// </summary>
     /// <param name="basisvraag">Het verwachte aantal gasten bij de normale prijs, vóór marketing.</param>
@@ -103,6 +171,20 @@ public static class Simulatie
             1, MidpointRounding.AwayFromZero);
     }
 
+    private static decimal BepaalMenuprijsverhouding(decimal menuprijs, decimal basisprijs)
+    {
+        var prijzen = BerekenMenuprijzen(basisprijs);
+
+        // Vergelijk de bedragen in euro's, zodat afronding op centen het prijsniveau niet verandert.
+        return menuprijs switch
+        {
+            _ when menuprijs == prijzen.Normaal => SimulatieConstanten.NormaleMenuprijs,
+            _ when menuprijs == prijzen.Laag => SimulatieConstanten.LageMenuprijs,
+            _ when menuprijs == prijzen.Hoog => SimulatieConstanten.HogeMenuprijs,
+            _ => throw new ArgumentOutOfRangeException(nameof(menuprijs), "Kies de lage, normale of hoge menuprijs van het restauranttype.")
+        };
+    }
+
     private static (decimal Vraagfactor, decimal Tevredenheidsbonus) BepaalPrijseffecten(decimal relatieveMenuprijs) =>
         relatieveMenuprijs switch
         {
@@ -112,3 +194,6 @@ public static class Simulatie
             _ => throw new ArgumentOutOfRangeException(nameof(relatieveMenuprijs), "Kies 80%, 100% of 120% van de normale menuprijs.")
         };
 }
+
+public sealed record SimulatieStand(
+    Restauranttype Restauranttype, decimal Cash, decimal Tevredenheid, decimal Duurzaamheid, int Capaciteit);

@@ -5,16 +5,104 @@ public class unitTests
 
 {
     [Fact]
-    public void BerekenVraag_HogereMenuprijsGeeftMinderVraag()
+    public void BerekenRonde_GeeftZonderKeuzesDeUitkomstenVanDeVoorbeeldronde()
     {
-        // Basisvraag en marketing blijven gelijk. Alleen de prijs verandert van 80% naar 100% en 120%.
-        int vraagBijLagePrijs = Simulatie.BerekenVraag(90, 0m, 0.80m);
-        int vraagBijNormalePrijs = Simulatie.BerekenVraag(90, 0m, 1.00m);
-        int vraagBijHogePrijs = Simulatie.BerekenVraag(90, 0m, 1.20m);
+        var fastfood = new Restauranttype { Vraag = 90, Capaciteit = 30, Prijs = 12m, Inkoopprijs = 4m, VasteKosten = 200m };
+        var vorigeStand = new SimulatieStand(fastfood, Cash: 2_000m, Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 90);
 
-        Assert.Equal(117, vraagBijLagePrijs);
-        Assert.Equal(90, vraagBijNormalePrijs);
-        Assert.Equal(63, vraagBijHogePrijs);
+        // Zonder keuzes gebruiken we de standaardinstellingen van de voorbeeldronde uit het spelontwerp.
+        var uitkomst = Simulatie.BerekenRonde(vorigeStand, []);
+
+        Assert.Equal(90, uitkomst.Vraag);
+        Assert.Equal(90, uitkomst.NieuweStand.Capaciteit);
+        Assert.Equal(90, uitkomst.Gasten);
+        Assert.Equal(1m, uitkomst.Bezetting);
+        Assert.Equal(75m, uitkomst.NieuweStand.Tevredenheid);
+        Assert.Equal(70m, uitkomst.NieuweStand.Duurzaamheid);
+        Assert.Equal((1_080m, 860m, 220m, 2_220m),
+            (uitkomst.Omzet, uitkomst.Kosten, uitkomst.Winst, uitkomst.NieuweStand.Cash));
+    }
+
+    [Fact]
+    public void BerekenRonde_BegrenstGastenEnBerekentWinstEnDeNieuweStand()
+    {
+        var fastfood = new Restauranttype { Vraag = 90, Capaciteit = 30, Prijs = 12m, Inkoopprijs = 4m, VasteKosten = 200m };
+        var vorigeStand = new SimulatieStand(fastfood, Cash: 2_000m, Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 90);
+
+        // Twee medewerkers bedienen maximaal 60 gasten. Na de ingrediënten van € 240 blijft een kwaliteitsstap van € 50 over.
+        var uitkomst = Simulatie.BerekenRonde(vorigeStand,
+            [(Beslissing.Menuprijs, 14.40m), (Beslissing.Personeel, 2m), (Beslissing.Inkoopbudget, 300m),
+             (Beslissing.Duurzaamheidsbudget, 500m), (Beslissing.Investering, 200m)]);
+
+        Assert.Equal(63, uitkomst.Vraag);
+        Assert.Equal(60, uitkomst.Gasten);
+        Assert.Equal(60, uitkomst.NieuweStand.Capaciteit);
+        Assert.Equal(1m, uitkomst.Bezetting);
+        Assert.Equal(864m, uitkomst.Omzet);
+        Assert.Equal(1_390m, uitkomst.Kosten);
+        Assert.Equal(uitkomst.Omzet - uitkomst.Kosten, uitkomst.Winst);
+        Assert.Equal(1_474m, uitkomst.NieuweStand.Cash);
+        Assert.Equal(74.5m, uitkomst.NieuweStand.Tevredenheid);
+        Assert.Equal(75m, uitkomst.NieuweStand.Duurzaamheid);
+    }
+
+    [Fact]
+    public void BerekenRonde_HogereMenuprijsGeeftMinderVraag()
+    {
+        var luxe = new Restauranttype { Vraag = 40, Capaciteit = 14, Prijs = 45m, Inkoopprijs = 15m, VasteKosten = 600m };
+        var vorigeStand = new SimulatieStand(luxe, Cash: 2_000m, Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 42);
+        var prijzen = Simulatie.BerekenMenuprijzen(luxe.Prijs);
+
+        // Een hogere menuprijs verlaagt de vraag bij hetzelfde restaurant en hetzelfde marketingbudget.
+        int VraagBij(decimal menuprijs) => Simulatie.BerekenRonde(vorigeStand,
+            [(Beslissing.Marketingbudget, 100m), (Beslissing.Menuprijs, menuprijs)]).Vraag;
+
+        Assert.Equal((36m, 45m, 54m), prijzen);
+        Assert.Equal(57, VraagBij(prijzen.Laag));
+        Assert.Equal(44, VraagBij(prijzen.Normaal));
+        Assert.Equal(31, VraagBij(prijzen.Hoog));
+    }
+
+    [Theory]
+    [InlineData(250, 0)]
+    [InlineData(409, 0)]
+    [InlineData(410, 50)]
+    [InlineData(459, 50)]
+    [InlineData(460, 100)]
+    [InlineData(900, 100)]
+    public void BerekenRonde_KiestDeHoogstBetaalbareKwaliteitsstap(int inkoopbudget, int verwachteKwaliteitskosten)
+    {
+        var fastfood = new Restauranttype { Vraag = 90, Capaciteit = 30, Prijs = 12m, Inkoopprijs = 4m, VasteKosten = 200m };
+        var vorigeStand = new SimulatieStand(fastfood, Cash: 2_000m, Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 90);
+
+        // Van het inkoopbudget gaat eerst € 360 naar ingrediënten. Bij een tekort blijft kwaliteit € 0 kosten.
+        var uitkomst = Simulatie.BerekenRonde(vorigeStand, [(Beslissing.Inkoopbudget, inkoopbudget)]);
+
+        Assert.Equal(860m + verwachteKwaliteitskosten, uitkomst.Kosten);
+        Assert.Equal(75m + verwachteKwaliteitskosten / 20m, uitkomst.NieuweStand.Tevredenheid);
+    }
+
+    [Fact]
+    public void BerekenRonde_BegrenstDuurzaamheidOpHonderd()
+    {
+        var stand = new SimulatieStand(new Restauranttype { Prijs = 12m }, Cash: 2_000m,
+            Tevredenheid: 70m, Duurzaamheid: 98m, Capaciteit: 0);
+
+        // Volgens de voorlopige regel levert € 500 vijf punten op, maar de stand blijft maximaal 100.
+        var uitkomst = Simulatie.BerekenRonde(stand, [(Beslissing.Duurzaamheidsbudget, 500m)]);
+
+        Assert.Equal(100m, uitkomst.NieuweStand.Duurzaamheid);
+    }
+
+    [Fact]
+    public void BerekenRonde_WeigertEenPrijsBuitenDeDrieNiveaus()
+    {
+        var stand = new SimulatieStand(new Restauranttype { Prijs = 45m }, Cash: 2_000m,
+            Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 0);
+
+        // Bij een basisprijs van € 45 zijn € 36, € 45 en € 54 de toegestane keuzes.
+        Assert.Throws<ArgumentOutOfRangeException>("menuprijs", () =>
+            Simulatie.BerekenRonde(stand, [(Beslissing.Menuprijs, 35m)]));
     }
 
     [Theory]
