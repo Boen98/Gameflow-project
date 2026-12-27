@@ -4,6 +4,115 @@ using Xunit;
 public class unitTests
 
 {
+    [Theory]
+    [InlineData(true, 75, 2075, 750)]
+    [InlineData(false, 25, 1875, 618)]
+    public void Ronderesultaat_GebruiktStartwaardenEnHoudtRekeningMetIndienen(
+        bool isIngeleverd, int verwachteGasten, int verwachteCash, int verwachteTevredenheidInTienden)
+    {
+        var cafe = new Restauranttype
+        {
+            Vraag = 75, Prijs = 10m, Inkoopprijs = 3m, Capaciteit = 25,
+            VasteKosten = 150m, Startbudget = 2_000m, StartTevredenheid = 70m, StartDuurzaamheid = 70m
+        };
+        Vraag[] vragen =
+        [
+            new() { Id = 1, Beslissing = Beslissing.Menuprijs, Min = 8m },
+            new() { Id = 2, Beslissing = Beslissing.Personeel, Min = 1m }
+        ];
+        var antwoorden = new Dictionary<int, decimal> { [1] = 10m, [2] = 3m };
+
+        // Zonder indiening gebruiken we de minimumprijs en één medewerker, ook als er antwoorden zijn opgeslagen.
+        var beslissingen = RondeBeslissingen.Bepaal(vragen, antwoorden, new Dictionary<Beslissing, decimal>(), isIngeleverd);
+        var resultaat = Ronderesultaat.Bereken(cafe, null, beslissingen, ScoreNormen.WinstNormCafe, isIngeleverd, DateTime.UnixEpoch);
+
+        Assert.Equal(verwachteGasten, resultaat.AantalKlanten);
+        Assert.Equal((decimal)verwachteCash, resultaat.Cash);
+        Assert.Equal(verwachteTevredenheidInTienden / 10m, resultaat.Klanttevredenheid);
+        Assert.Equal(70m, resultaat.Duurzaamheid);
+        Assert.Equal(DateTime.UnixEpoch, resultaat.BerekendOp);
+        if (isIngeleverd)
+        {
+            Assert.True(resultaat.Score > 0m);
+        }
+        else
+        {
+            Assert.Equal(0m, resultaat.Score);
+        }
+    }
+
+    [Fact]
+    public void Ronderesultaat_NeemtDeStandVanDeVorigeRondeOver()
+    {
+        var cafe = new Restauranttype
+        {
+            Vraag = 75, Prijs = 10m, Inkoopprijs = 3m, Capaciteit = 25,
+            VasteKosten = 150m, Startbudget = 2_000m, StartTevredenheid = 70m, StartDuurzaamheid = 70m
+        };
+        var vorigeRonde = new Ronderesultaat { Cash = 1_800m, Klanttevredenheid = 60m, Duurzaamheid = 78m };
+
+        // De standaardronde levert € 75 winst en vijf tevredenheidspunten op boven op de vorige stand.
+        var resultaat = Ronderesultaat.Bereken(cafe, vorigeRonde, ([], new HashSet<Beslissing>()),
+            ScoreNormen.WinstNormCafe, true, DateTime.UnixEpoch);
+
+        Assert.Equal(1_875m, resultaat.Cash);
+        Assert.Equal(65m, resultaat.Klanttevredenheid);
+        Assert.Equal(78m, resultaat.Duurzaamheid);
+    }
+
+    [Theory]
+    [InlineData(true, 10)]
+    [InlineData(false, 8)]
+    public void RondeBeslissingen_GebruiktMinEnBehoudtNietGevraagdeWaarden(bool isIngeleverd, int verwachtePrijs)
+    {
+        Vraag[] vragen =
+        [
+            new() { Id = 1, Beslissing = Beslissing.Menuprijs, Min = 8m },
+            new() { Id = 2, Beslissing = Beslissing.Marketingbudget, Min = 0m }
+        ];
+        var antwoorden = new Dictionary<int, decimal> { [1] = 10m };
+        var vorigeWaarden = new Dictionary<Beslissing, decimal>
+        {
+            [Beslissing.Marketingbudget] = 100m,
+            [Beslissing.Personeel] = 4m
+        };
+
+        // Een opgeslagen antwoord telt pas na indienen. Personeel wordt deze ronde niet gevraagd.
+        var (waarden, leeg) = RondeBeslissingen.Bepaal(vragen, antwoorden, vorigeWaarden, isIngeleverd);
+
+        Assert.Contains((Beslissing.Menuprijs, (decimal)verwachtePrijs), waarden);
+        Assert.Contains((Beslissing.Marketingbudget, 0m), waarden);
+        Assert.Contains((Beslissing.Personeel, 4m), waarden);
+        Assert.Equal(!isIngeleverd, leeg.Contains(Beslissing.Menuprijs));
+        Assert.Contains(Beslissing.Marketingbudget, leeg);
+        Assert.DoesNotContain(Beslissing.Personeel, leeg);
+    }
+
+    [Theory]
+    [InlineData(true, null, 73)]
+    [InlineData(false, null, 0)]
+    [InlineData(true, Beslissing.Marketingbudget, 63)]
+    [InlineData(true, Beslissing.Inkoopbudget, 58)]
+    public void RondeScore_BerekentPuntenAlleenVoorIngeleverdeAntwoorden(
+        bool isIngeleverd, Beslissing? legeBeslissing, int verwachteScore)
+    {
+        var resultaat = new Ronderesultaat
+        {
+            Cash = 10_000m, Winst = 264m, AantalKlanten = 100,
+            Klanttevredenheid = 100m, Bezetting = 0.90m, Duurzaamheid = 80m
+        };
+        var legeBeslissingen = new HashSet<Beslissing>();
+        if (legeBeslissing is { } beslissing)
+        {
+            legeBeslissingen.Add(beslissing);
+        }
+
+        // Zonder lege antwoorden halen de zes onderdelen samen 73 punten.
+        var score = RondeScoreBerekening.Bereken(resultaat, ScoreNormen.WinstNormFastfood, isIngeleverd, legeBeslissingen);
+
+        Assert.Equal((decimal)verwachteScore, score);
+    }
+
     [Fact]
     public void BerekenRonde_GeeftZonderKeuzesDeUitkomstenVanDeVoorbeeldronde()
     {
