@@ -64,7 +64,28 @@ public class unitTests
     }
 
     [Theory]
-    [InlineData(250, 0)]
+    [InlineData(0, 0, 500, 550)]
+    [InlineData(250, 62, 748, 653)]
+    [InlineData(360, 90, 860, 750)]
+    public void BerekenRonde_BegrenstGastenTotBetaalbarePorties(
+        int inkoopbudget, int verwachteGasten, int verwachteKosten, int verwachteTevredenheidInTienden)
+    {
+        var fastfood = new Restauranttype { Vraag = 90, Capaciteit = 30, Prijs = 12m, Inkoopprijs = 4m, VasteKosten = 200m };
+        var vorigeStand = new SimulatieStand(fastfood, Cash: 2_000m, Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 90);
+
+        // Met € 250 en € 4 per portie bedienen we 62 gasten. De resterende € 2 is te weinig voor een kwaliteitsstap.
+        var uitkomst = Simulatie.BerekenRonde(vorigeStand, [(Beslissing.Inkoopbudget, inkoopbudget)]);
+
+        Assert.Equal(90, uitkomst.Vraag);
+        Assert.Equal(verwachteGasten, uitkomst.Gasten);
+        Assert.Equal(verwachteGasten / 90m, uitkomst.Bezetting);
+        Assert.Equal((decimal)verwachteKosten, uitkomst.Kosten);
+        Assert.True(uitkomst.Kosten - 500m <= inkoopbudget);
+        Assert.Equal(uitkomst.Omzet - uitkomst.Kosten, uitkomst.Winst);
+        Assert.Equal(verwachteTevredenheidInTienden / 10m, uitkomst.NieuweStand.Tevredenheid);
+    }
+
+    [Theory]
     [InlineData(409, 0)]
     [InlineData(410, 50)]
     [InlineData(459, 50)]
@@ -75,7 +96,7 @@ public class unitTests
         var fastfood = new Restauranttype { Vraag = 90, Capaciteit = 30, Prijs = 12m, Inkoopprijs = 4m, VasteKosten = 200m };
         var vorigeStand = new SimulatieStand(fastfood, Cash: 2_000m, Tevredenheid: 70m, Duurzaamheid: 70m, Capaciteit: 90);
 
-        // Van het inkoopbudget gaat eerst € 360 naar ingrediënten. Bij een tekort blijft kwaliteit € 0 kosten.
+        // Na € 360 aan ingrediënten bepaalt het resterende budget de kwaliteitsstap.
         var uitkomst = Simulatie.BerekenRonde(vorigeStand, [(Beslissing.Inkoopbudget, inkoopbudget)]);
 
         Assert.Equal(860m + verwachteKwaliteitskosten, uitkomst.Kosten);

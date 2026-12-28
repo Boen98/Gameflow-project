@@ -19,19 +19,31 @@ public static class Simulatie
             throw new ArgumentException("Personeel moet een heel aantal medewerkers zijn.", nameof(beslissingen));
         }
 
-        decimal inkoopbudget = bedragen.GetValueOrDefault(Beslissing.Inkoopbudget);
         decimal duurzaamheidsbudget = bedragen.GetValueOrDefault(Beslissing.Duurzaamheidsbudget);
         decimal investering = bedragen.GetValueOrDefault(Beslissing.Investering);
-        ArgumentOutOfRangeException.ThrowIfNegative(inkoopbudget);
         ArgumentOutOfRangeException.ThrowIfNegative(duurzaamheidsbudget);
         ArgumentOutOfRangeException.ThrowIfNegative(investering);
 
         decimal relatieveMenuprijs = BepaalMenuprijsverhouding(menuprijs, restauranttype.Prijs);
         int vraag = BerekenVraag(restauranttype.Vraag, marketingbudget, relatieveMenuprijs);
         var (capaciteit, personeelskosten) = BerekenPersoneel((int)medewerkers, restauranttype.Capaciteit);
-        var (gasten, bezetting) = BerekenBezetting(vraag, capaciteit);
-        // Voorlopige inkoopregel: betaal eerst de ingrediënten per gast. Gebruik het budgetoverschot voor de hoogst betaalbare kwaliteitsstap.
-        decimal budgetVoorKwaliteit = Math.Clamp(inkoopbudget - gasten * restauranttype.Inkoopprijs,
+        decimal kostprijs = restauranttype.Inkoopprijs;
+        ArgumentOutOfRangeException.ThrowIfNegative(kostprijs);
+        int maximaalAantalGasten = Math.Min(vraag, capaciteit);
+        decimal benodigdeInkoopkosten = maximaalAantalGasten * kostprijs;
+
+        // Zonder inkoopkeuze heeft de standaardronde genoeg ingrediënten voor de gasten die we kunnen bedienen.
+        decimal inkoopbudget = bedragen.GetValueOrDefault(Beslissing.Inkoopbudget, benodigdeInkoopkosten);
+        ArgumentOutOfRangeException.ThrowIfNegative(inkoopbudget);
+
+        // Bij een tekort kunnen we alleen hele porties inkopen. De bezetting blijft gebaseerd op de totale capaciteit.
+        int betaalbareGasten = inkoopbudget < benodigdeInkoopkosten
+            ? (int)Math.Floor(inkoopbudget / kostprijs)
+            : maximaalAantalGasten;
+        var (gasten, bezetting) = BerekenBezetting(betaalbareGasten, capaciteit);
+
+        // Voorlopige kwaliteitsregel: gebruik het bedrag dat overblijft na de ingrediënten voor de hoogst betaalbare kwaliteitsstap.
+        decimal budgetVoorKwaliteit = Math.Clamp(inkoopbudget - gasten * kostprijs,
             0m, SimulatieConstanten.MaximaalKwaliteitsbudget);
         decimal kwaliteitsbudget = Math.Floor(budgetVoorKwaliteit / SimulatieConstanten.KwaliteitsbudgetStap)
             * SimulatieConstanten.KwaliteitsbudgetStap;
@@ -40,7 +52,7 @@ public static class Simulatie
         // BerekenFinancien telt de ingrediënten per gast. Voeg alleen de werkelijk gekozen kwaliteitsstap toe.
         decimal budgetkosten = restauranttype.VasteKosten + marketingbudget + kwaliteitsbudget + duurzaamheidsbudget + investering;
         var (omzet, kosten, winst, cash) = BerekenFinancien(
-            gasten, menuprijs, restauranttype.Inkoopprijs, personeelskosten, budgetkosten, vorigeStand.Cash);
+            gasten, menuprijs, kostprijs, personeelskosten, budgetkosten, vorigeStand.Cash);
 
         // Voorlopige duurzaamheidsregel: € 100 duurzaamheidsbudget levert één punt op, tot maximaal 100 punten.
         decimal duurzaamheid = Math.Clamp(vorigeStand.Duurzaamheid + duurzaamheidsbudget / SimulatieConstanten.DuurzaamheidsbudgetPerPunt,
