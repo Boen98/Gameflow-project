@@ -13,5 +13,16 @@ public class GameSessie
     public int IngesteldeAantalTeams { get; set; }
     public int IngesteldeAantalSpelersPerTeam { get; set; }
 
+    public DateTime? StartsituatieDeadline()
+{
+    if (StartSituatieTijd <= 0 || GestartOp is null)
+    {
+        return null;
+    }
+
+    var gestartOpUtc = DateTime.SpecifyKind(GestartOp.Value, DateTimeKind.Utc);
+
+    return gestartOpUtc.AddMinutes(StartSituatieTijd);
+}
 } 
     
