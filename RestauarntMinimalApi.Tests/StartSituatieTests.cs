@@ -1,5 +1,9 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Xunit;
 
 public class StartsituatieTests
@@ -8,6 +12,9 @@ public class StartsituatieTests
     {
         public Team? TeamOmTerugTeGeven { get; set; }
         public int AantalKeerAutomatischIngevuld { get; set; }
+
+        // Welk type de fake kiest als de tijd om is, null betekent dat de tijd nog niet om is
+        public int? TypeBijAutomatischInvullen { get; set; }
 
         public Task<List<Team>> Post(int aantalTeams, int aantalLeden, int gamesessieid) => Task.FromResult(new List<Team>());
         public Task<Team?> GetTeam(int id) => Task.FromResult(TeamOmTerugTeGeven);
@@ -19,6 +26,12 @@ public class StartsituatieTests
         public Task VulStartsituatieAan(int teamId)
         {
             AantalKeerAutomatischIngevuld++;
+
+            if (TeamOmTerugTeGeven is not null && TeamOmTerugTeGeven.RestauranttypeId is null && TypeBijAutomatischInvullen is not null)
+            {
+                TeamOmTerugTeGeven.RestauranttypeId = TypeBijAutomatischInvullen;
+            }
+
             return Task.CompletedTask;
         }
     }
@@ -26,10 +39,63 @@ public class StartsituatieTests
     private class FakeGameSessieStore : IGameSessieStore
     {
         public GameSessie GameSessieOmTerugTeGeven { get; set; } = new GameSessie();
+        public List<Ronde> RondesOmTerugTeGeven { get; set; } = new List<Ronde>();
 
         public Task<GameSessie> PostGameSessie(int startSituatieTijd, int aantalIngesteldeRondes, int tijdVoorRondesInMinuten, int ingesteldeAantalTeams, int ingesteldeAantalSpelersPerTeam, List<DateTimeOffset> startdatums) => Task.FromResult(new GameSessie());
         public Task<GameSessie> GetGameSessie(int gameSessieId) => Task.FromResult(GameSessieOmTerugTeGeven);
         public Task<GameSessie> StartGameSessie(GameSessie gamesessie) => Task.FromResult(gamesessie);
+        public Task<List<Ronde>> GetRondes(int gameSessieId) => Task.FromResult(RondesOmTerugTeGeven);
+    }
+
+    private class FakeVraagStore : IVraagStore
+    {
+        public Task<List<Vraag>> GetVragenVanRondeAsync(int rondeNummer) => Task.FromResult(new List<Vraag>());
+    }
+
+    // Minimale gebruikersopslag, zodat UserManager de ingelogde speler kan vinden
+    private class FakeUserStore : IUserStore<User>
+    {
+        private readonly User _gebruiker;
+
+        public FakeUserStore(string userId)
+        {
+            _gebruiker = new User { Id = userId };
+        }
+
+        public Task<User?> FindByIdAsync(string userId, CancellationToken cancellationToken)
+        {
+            if (userId == _gebruiker.Id)
+            {
+                return Task.FromResult<User?>(_gebruiker);
+            }
+
+            return Task.FromResult<User?>(null);
+        }
+
+        public Task<IdentityResult> CreateAsync(User user, CancellationToken cancellationToken) => Task.FromResult(IdentityResult.Success);
+        public Task<IdentityResult> DeleteAsync(User user, CancellationToken cancellationToken) => Task.FromResult(IdentityResult.Success);
+        public Task<IdentityResult> UpdateAsync(User user, CancellationToken cancellationToken) => Task.FromResult(IdentityResult.Success);
+        public Task<User?> FindByNameAsync(string normalizedUserName, CancellationToken cancellationToken) => Task.FromResult<User?>(null);
+        public Task<string?> GetNormalizedUserNameAsync(User user, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+        public Task<string> GetUserIdAsync(User user, CancellationToken cancellationToken) => Task.FromResult(user.Id);
+        public Task<string?> GetUserNameAsync(User user, CancellationToken cancellationToken) => Task.FromResult<string?>(null);
+        public Task SetNormalizedUserNameAsync(User user, string? normalizedName, CancellationToken cancellationToken) => Task.CompletedTask;
+        public Task SetUserNameAsync(User user, string? userName, CancellationToken cancellationToken) => Task.CompletedTask;
+        public void Dispose() { }
+    }
+
+    private static UserManager<User> MaakUserManager(string userId)
+    {
+        return new UserManager<User>(
+            new FakeUserStore(userId),
+            Options.Create(new IdentityOptions()),
+            new PasswordHasher<User>(),
+            new List<IUserValidator<User>>(),
+            new List<IPasswordValidator<User>>(),
+            new UpperInvariantLookupNormalizer(),
+            new IdentityErrorDescriber(),
+            null!,
+            NullLogger<UserManager<User>>.Instance);
     }
 
     private static ClaimsPrincipal MaakSpeler(string userId)
@@ -57,6 +123,14 @@ public class StartsituatieTests
             GameStatus = "gestart",
             StartSituatieTijd = startSituatieTijd,
             GestartOp = gestartOp
+        };
+    }
+
+    private static List<Ronde> MaakRondeInDeToekomst()
+    {
+        return new List<Ronde>
+        {
+            new Ronde { Id = 1, GameSessieId = 1, Nummer = 1, GeplandeStartMoment = DateTime.UtcNow.AddDays(1) }
         };
     }
 
@@ -122,7 +196,7 @@ public class StartsituatieTests
     public async Task GetTeam_TeamMetEigenKeuze_GeeftDieKeuzeEnDeadlineTerug()
     {
         var gestartOp = new DateTime(2026, 12, 24, 14, 0, 0, DateTimeKind.Utc);
-        var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = MaakTeam(3, "speler-1") };
+        var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = MaakTeam(3, "speler-1"), TypeBijAutomatischInvullen = 5 };
         var gameSessieStore = new FakeGameSessieStore { GameSessieOmTerugTeGeven = MaakGameSessie(2, gestartOp) };
 
         var resultaat = await GetTeamHandler.Handle(1, MaakSpeler("speler-1"), teamStore, gameSessieStore);
@@ -144,5 +218,52 @@ public class StartsituatieTests
         var ok = Assert.IsType<Ok<GetTeamResponse>>(resultaat);
         Assert.Null(ok.Value!.StartsituatieDeadline);
         Assert.Null(ok.Value.RestauranttypeId);
+    }
+
+    [Fact]
+    public async Task Ronde_RechtstreeksNaDeadline_KrijgtAutomatischTypeEnGeenFoutmelding()
+    {
+        var team = MaakTeam(null, "speler-1");
+        var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = team, TypeBijAutomatischInvullen = 2 };
+        var gameSessieStore = new FakeGameSessieStore
+        {
+            GameSessieOmTerugTeGeven = MaakGameSessie(2, DateTime.UtcNow.AddMinutes(-5)),
+            RondesOmTerugTeGeven = MaakRondeInDeToekomst()
+        };
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore());
+
+        var status = Assert.IsAssignableFrom<IStatusCodeHttpResult>(resultaat);
+        Assert.Equal(200, status.StatusCode);
+        Assert.Equal(2, team.RestauranttypeId);
+        Assert.Equal(1, teamStore.AantalKeerAutomatischIngevuld);
+    }
+
+    [Fact]
+    public async Task Ronde_ZonderTypeVoorDeadline_GeeftVulEerstJeStartsituatieIn()
+    {
+        var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = MaakTeam(null, "speler-1") };
+        var gameSessieStore = new FakeGameSessieStore
+        {
+            GameSessieOmTerugTeGeven = MaakGameSessie(10, DateTime.UtcNow),
+            RondesOmTerugTeGeven = MaakRondeInDeToekomst()
+        };
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore());
+
+        var badRequest = Assert.IsType<BadRequest<string>>(resultaat);
+        Assert.Equal("Vul eerst je startsituatie in.", badRequest.Value);
+    }
+
+    [Fact]
+    public async Task Ronde_SpelerIsGeenLid_GeeftForbidEnVultNietsIn()
+    {
+        var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = MaakTeam(null, "andere-speler"), TypeBijAutomatischInvullen = 2 };
+        var gameSessieStore = new FakeGameSessieStore { GameSessieOmTerugTeGeven = MaakGameSessie(2, DateTime.UtcNow.AddMinutes(-5)) };
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore());
+
+        Assert.IsType<ForbidHttpResult>(resultaat);
+        Assert.Equal(0, teamStore.AantalKeerAutomatischIngevuld);
     }
 }
