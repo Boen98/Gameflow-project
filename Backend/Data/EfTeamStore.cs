@@ -63,7 +63,8 @@ public class EfTeamStore : ITeamStore
     public async Task<Team?> GetTeam(int id)
     {
 
-          return await _db.teams.Include(team => team.Leden).FirstOrDefaultAsync(team => team.Id == id);
+          // AsNoTracking zodat je altijd de actuele waarde uit de database krijgt, ook na ZetRestauranttype
+          return await _db.teams.AsNoTracking().Include(team => team.Leden).FirstOrDefaultAsync(team => team.Id == id);
     }
 
     public async Task<List<Team>> GetTeams(int id)
@@ -132,10 +133,48 @@ public class EfTeamStore : ITeamStore
 
        return (true, "Je bent aan de team toegevoegd.");
     }
-    public async Task ZetRestauranttype(Team team, int restauranttypeId)
-{
-    team.RestauranttypeId = restauranttypeId;
-    await _db.SaveChangesAsync();
-}
-}
+        // Slaat het type op in één SQL-update, alleen als het team nog geen type heeft
+    // Geeft false terug als er al een type was, zodat een eerdere keuze nooit wordt overschreven
+    public async Task<bool> ZetRestauranttype(int teamId, int restauranttypeId)
+    {
+        var aantalAangepast = await _db.teams
+            .Where(team => team.Id == teamId && team.RestauranttypeId == null)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(team => team.RestauranttypeId, (int?)restauranttypeId));
 
+        return aantalAangepast == 1;
+    }
+
+    // Kiest een willekeurig restauranttype als de tijd om is en het team nog niets koos
+    public async Task VulStartsituatieAan(int teamId)
+    {
+        var team = await _db.teams.AsNoTracking().FirstOrDefaultAsync(team => team.Id == teamId);
+
+        if (team is null)
+        {
+            return;
+        }
+
+        var gameSessie = await _db.gameSessies.AsNoTracking().FirstOrDefaultAsync(gamesessie => gamesessie.GameSessieId == team.GameSessieId);
+
+        if (gameSessie is null)
+        {
+            return;
+        }
+
+        if (!StartsituatieRegels.MoetAutomatischKiezen(team, gameSessie, DateTime.UtcNow))
+        {
+            return;
+        }
+
+        var restauranttypeIds = await _db.Restauranttypes.Select(restauranttype => restauranttype.Id).ToListAsync();
+
+        if (restauranttypeIds.Count == 0)
+        {
+            return;
+        }
+
+        var willekeurigType = restauranttypeIds[Random.Shared.Next(restauranttypeIds.Count)];
+
+        await ZetRestauranttype(teamId, willekeurigType);
+    }
+}

@@ -19,6 +19,17 @@ public static class GetTeamRondeHandler
         {
             return Results.Forbid();
         }
+        
+        // Te laat en nog geen type? Dan nu automatisch een restauranttype kiezen
+        await teamStore.VulStartsituatieAan(teamId);
+
+        // Opnieuw ophalen, zodat een automatisch gekozen type meteen meetelt
+        team = await teamStore.GetTeam(teamId);
+
+        if (team is null)
+        {
+            return Results.NotFound();
+        }
 
         var gamesessie = await gameSessieStore.GetGameSessie(team.GameSessieId);
 

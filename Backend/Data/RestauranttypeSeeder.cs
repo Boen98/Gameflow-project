@@ -18,9 +18,9 @@ public class RestauranttypeSeeder
                 Capaciteit = 30,
                 StartTevredenheid = 70,
                 StartDuurzaamheid = 70,
-                Vraag = 90,
+                Vraag = SimulatieConstanten.FastfoodBasisvraag,
                 Prijs = 12,
-                Inkoopprijs = 4,
+                Inkoopprijs = SimulatieConstanten.FastfoodKostprijs,
                 VasteKosten = 200
             },
             new Restauranttype
@@ -31,9 +31,9 @@ public class RestauranttypeSeeder
                 Capaciteit = 25,
                 StartTevredenheid = 70,
                 StartDuurzaamheid = 70,
-                Vraag = 75,
+                Vraag = SimulatieConstanten.CafeBasisvraag,
                 Prijs = 10,
-                Inkoopprijs = 3,
+                Inkoopprijs = SimulatieConstanten.CafeKostprijs,
                 VasteKosten = 150
             },
             new Restauranttype
@@ -44,9 +44,9 @@ public class RestauranttypeSeeder
                 Capaciteit = 20,
                 StartTevredenheid = 70,
                 StartDuurzaamheid = 70,
-                Vraag = 60,
+                Vraag = SimulatieConstanten.BistroBasisvraag,
                 Prijs = 22,
-                Inkoopprijs = 8,
+                Inkoopprijs = SimulatieConstanten.BistroKostprijs,
                 VasteKosten = 300
             },
             new Restauranttype
@@ -57,9 +57,9 @@ public class RestauranttypeSeeder
                 Capaciteit = 14,
                 StartTevredenheid = 70,
                 StartDuurzaamheid = 70,
-                Vraag = 40,
+                Vraag = SimulatieConstanten.LuxeRestaurantBasisvraag,
                 Prijs = 45,
-                Inkoopprijs = 15,
+                Inkoopprijs = SimulatieConstanten.LuxeRestaurantKostprijs,
                 VasteKosten = 600
             },
             new Restauranttype
@@ -70,9 +70,9 @@ public class RestauranttypeSeeder
                 Capaciteit = 22,
                 StartTevredenheid = 70,
                 StartDuurzaamheid = 70,
-                Vraag = 65,
+                Vraag = SimulatieConstanten.FoodtruckBasisvraag,
                 Prijs = 13,
-                Inkoopprijs = 5,
+                Inkoopprijs = SimulatieConstanten.FoodtruckKostprijs,
                 VasteKosten = 120
             });
 

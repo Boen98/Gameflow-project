@@ -1,3 +1,22 @@
+.startsituatie-pagina .choice:has(input:checked),
+.startsituatie-pagina .goal:has(input:checked),
+.startsituatie-pagina .restauranttype:has(input:checked) {
+  border-color: #8e4146;
+  background-color: #2b1d1f;
+}
+
+.startsituatie-pagina .choice:has(input:disabled),
+.startsituatie-pagina .goal:has(input:disabled),
+.startsituatie-pagina .restauranttype:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+.startsituatie-pagina .choice:has(input:disabled:not(:checked)),
+.startsituatie-pagina .goal:has(input:disabled:not(:checked)),
+.startsituatie-pagina .restauranttype:has(input:disabled:not(:checked)) {
+  opacity: 0.5;
+}
+
 .startsituatie-pagina,
 .startsituatie-pagina * {
   margin: 0;
@@ -13,6 +32,20 @@
   text-align: left;
   letter-spacing: normal;
   line-height: normal;
+}
+
+.startsituatie-pagina .klok {
+  font-size: large;
+  color: #e59a9e;
+  text-align: center;
+  margin-top: 30px;
+}
+
+.startsituatie-pagina .timer {
+  font-size: large;
+  color: white;
+  text-align: center;
+  margin-top: 30px;
 }
 
 .startsituatie-pagina header {
