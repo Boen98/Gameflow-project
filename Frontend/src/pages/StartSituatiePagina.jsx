@@ -309,10 +309,16 @@ export default function StartSituatiePagina() {
   const [gekozenDoelen, setGekozenDoelen] = useState([]);
   const [gekozenStrategie, setGekozenStrategie] = useState({});
   const [foutmelding, setFoutmelding] = useState("");
+
   // State voor de aftelklok
   const [deadline, setDeadline] = useState(null);
   const [resterendeSeconden, setResterendeSeconden] = useState(null);
   const [tijdIsOm, setTijdIsOm] = useState(false);
+
+  // State voor het ophalen van de automatische keuze na de deadline
+  const [deadlineVoorbij, setDeadlineVoorbij] = useState(false);
+  const [ophaalPoging, setOphaalPoging] = useState(0);
+  const [ophaalFout, setOphaalFout] = useState(false);
 
   // Bij het openen van de pagina de deadline van het team ophalen
   useEffect(() => {
@@ -337,25 +343,40 @@ export default function StartSituatiePagina() {
       );
       setResterendeSeconden(seconden);
 
-      // Tijd om: team opnieuw ophalen, de backend heeft dan een type gekozen
+            // Tijd om: de volgende useEffect haalt het team op
       if (seconden === 0) {
         clearInterval(interval);
-
-        const team = await haalTeamOp();
-
-        if (team && team.restauranttypeId) {
-          // Ontbrekende keuzes willekeurig invullen en alles vergrendelen
-          setGekozenTypeId(team.restauranttypeId);
-          setGekozenDoelen((huidigeDoelen) => vulDoelenAan(huidigeDoelen));
-          setGekozenStrategie((huidigeStrategie) => vulStrategieAan(huidigeStrategie));
-          setTijdIsOm(true);
-        }
+        setDeadlineVoorbij(true);
       }
     }, 1000);
 
     // Timer stoppen als de speler de pagina verlaat
     return () => clearInterval(interval);
   }, [deadline]);
+
+    // Tijd om: team opnieuw ophalen, de backend heeft dan een type gekozen
+  // Draait opnieuw als de speler op "Opnieuw proberen" drukt
+  useEffect(() => {
+    if (!deadlineVoorbij) {
+      return;
+    }
+
+    haalTeamOp()
+      .then((team) => {
+        if (!team || !team.restauranttypeId) {
+          setOphaalFout(true);
+          return;
+        }
+
+        setOphaalFout(false);
+        setGekozenTypeId(team.restauranttypeId);
+        // Ontbrekende keuzes willekeurig invullen en alles vergrendelen
+        setGekozenDoelen((huidigeDoelen) => vulDoelenAan(huidigeDoelen));
+        setGekozenStrategie((huidigeStrategie) => vulStrategieAan(huidigeStrategie));
+        setTijdIsOm(true);
+      })
+      .catch(() => setOphaalFout(true));
+  }, [deadlineVoorbij, ophaalPoging]);
 
   // Bij het openen van de pagina alle restauranttypes ophalen
   useEffect(() => {
@@ -501,6 +522,20 @@ export default function StartSituatiePagina() {
         resterendeSeconden={resterendeSeconden}
         tijdIsOm={tijdIsOm}
       />
+
+      {/* Foutmelding als de automatische keuze niet kon worden opgehaald */}
+      {ophaalFout && (
+        <div className="klok" role="alert">
+          <p>De automatische keuze kon niet worden opgehaald.</p>
+          <button
+            className="button"
+            type="button"
+            onClick={() => setOphaalPoging(ophaalPoging + 1)}
+          >
+            Opnieuw proberen
+          </button>
+        </div>
+      )}
 
       <main className="container">
         <section className="intro">

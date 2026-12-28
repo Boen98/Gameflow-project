@@ -44,7 +44,13 @@ public static class PostStartsituatieHandler
             return Results.BadRequest("Dit restauranttype bestaat niet.");
         }
 
-        await teamStore.ZetRestauranttype(team, request.RestauranttypeId);
+        // Opslaan lukt alleen als er nog geen type is, ook als twee verzoeken tegelijk binnenkomen
+        var opgeslagen = await teamStore.ZetRestauranttype(teamId, request.RestauranttypeId);
+
+        if (!opgeslagen)
+        {
+            return Results.Conflict("De startsituatie is al ingevuld.");
+        }
 
         return Results.Ok();
     }

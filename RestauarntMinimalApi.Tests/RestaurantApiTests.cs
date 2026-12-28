@@ -46,7 +46,7 @@ public class unitTests
         public Task<bool> DeleteTeam(int id) => Task.FromResult(false);
 
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
-        public Task ZetRestauranttype(Team team, int restauranttypeId) => Task.CompletedTask;
+        public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
         public Task VulStartsituatieAan(int teamId) => Task.CompletedTask;
     }
     
