@@ -6,36 +6,46 @@ import "./vragenronde.css";
 export default function VragenRondePagina() {
     const navigate = useNavigate();
 
-    const [ronde, setRonde] = useState(null); // nieuw
+    const [ronde, setRonde] = useState(null);
+    const [teamId, setTeamId] = useState(null);
     const [vragen, setVragen] = useState([]);
     const [antwoorden, setAntwoorden] = useState({});
     const [bezig, setBezig] = useState(true);
+    const [opslaanBezig, setOpslaanBezig] = useState(false);
+    const [afrondenBezig, setAfrondenBezig] = useState(false);
     const [foutmelding, setFoutmelding] = useState("");
+    const [opslagFoutmelding, setOpslagFoutmelding] = useState("");
+    const [opslagBericht, setOpslagBericht] = useState("");
 
     useEffect(() => {
         async function haalVragenOp() {
             try {
-                //welke team
                 const me = await fetch(apiUrl + "/auth/me", {
                     credentials: "include",
                 });
-                const { teamId } = await me.json();
 
-                if (!teamId) {
+                if (!me.ok) {
+                    throw new Error("Accountgegevens ophalen mislukt.");
+                }
+
+                const account = await me.json();
+
+                if (!account.teamId) {
                     throw new Error("Je zit nog niet in een team.");
                 }
 
-                // 
+                setTeamId(account.teamId);
+
                 const response = await fetch(
-                    apiUrl + `/teams/${teamId}/ronde`,
+                    apiUrl + `/teams/${account.teamId}/ronde`,
                     {
                         credentials: "include",
                     }
                 );
 
                 if (!response.ok) {
-                    // foutmelding
                     const melding = await response.json().catch(() => null);
+
                     throw new Error(
                         typeof melding === "string"
                             ? melding
@@ -45,16 +55,43 @@ export default function VragenRondePagina() {
 
                 const data = await response.json();
 
-                setRonde(data); 
+                setRonde(data);
 
-                const vragenLijst = data.vragen ?? []; 
-
+                const vragenLijst = data.vragen ?? [];
                 setVragen(vragenLijst);
 
+                if (data.status !== "Open" || !data.rondeNummer) {
+                    return;
+                }
+
+                // Begin met de minimumwaarde van iedere vraag.
                 const beginAntwoorden = {};
 
                 vragenLijst.forEach((vraag) => {
                     beginAntwoorden[vraag.id] = vraag.min;
+                });
+
+                // Haal eerder opgeslagen antwoorden op.
+                const opgeslagenResponse = await fetch(
+                    apiUrl +
+                        `/teams/${account.teamId}/ronde/${data.rondeNummer}/antwoorden`,
+                    {
+                        credentials: "include",
+                    }
+                );
+
+                if (!opgeslagenResponse.ok) {
+                    throw new Error(
+                        "Opgeslagen antwoorden ophalen mislukt."
+                    );
+                }
+
+                const opgeslagenAntwoorden =
+                    await opgeslagenResponse.json();
+
+                // Vervang de beginwaarden door eerder opgeslagen waarden.
+                opgeslagenAntwoorden.forEach((antwoord) => {
+                    beginAntwoorden[antwoord.vraagId] = antwoord.waarde;
                 });
 
                 setAntwoorden(beginAntwoorden);
@@ -69,15 +106,139 @@ export default function VragenRondePagina() {
     }, []);
 
     function veranderAntwoord(vraagId, waarde) {
-        setAntwoorden({
-            ...antwoorden,
+        setAntwoorden((vorigeAntwoorden) => ({
+            ...vorigeAntwoorden,
             [vraagId]: waarde,
-        });
+        }));
+
+        setOpslagBericht("");
+        setOpslagFoutmelding("");
+    }
+
+    async function slaAntwoordenOp() {
+        if (!teamId || !ronde?.rondeNummer || vragen.length === 0) {
+            return true;
+        }
+
+        setOpslaanBezig(true);
+        setOpslagBericht("");
+        setOpslagFoutmelding("");
+
+        try {
+            const response = await fetch(
+                apiUrl +
+                    `/teams/${teamId}/ronde/${ronde.rondeNummer}/antwoorden`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        antwoorden: vragen.map((vraag) => ({
+                            vraagId: vraag.id,
+                            waarde: Number(
+                                antwoorden[vraag.id] ?? vraag.min
+                            ),
+                        })),
+                    }),
+                }
+            );
+
+            if (!response.ok) {
+                const melding = await response.json().catch(() => null);
+
+                throw new Error(
+                    typeof melding === "string"
+                        ? melding
+                        : "Antwoorden opslaan mislukt."
+                );
+            }
+
+            setOpslagBericht("Je antwoorden zijn opgeslagen.");
+            return true;
+        } catch (error) {
+            setOpslagFoutmelding(error.message);
+            return false;
+        } finally {
+            setOpslaanBezig(false);
+        }
+    }
+
+    async function terugNaarDashboard() {
+        const opgeslagen = await slaAntwoordenOp();
+
+        if (opgeslagen) {
+            navigate("/speler");
+        }
+    }
+
+    async function rondAf() {
+        if (!teamId || !ronde?.rondeNummer) {
+            return;
+        }
+
+        setAfrondenBezig(true);
+        setOpslagBericht("");
+        setOpslagFoutmelding("");
+
+        // Sla eerst alle antwoorden op.
+        const opgeslagen = await slaAntwoordenOp();
+
+        if (!opgeslagen) {
+            setAfrondenBezig(false);
+            return;
+        }
+
+        try {
+            const response = await fetch(
+                apiUrl +
+                    `/teams/${teamId}/ronde/${ronde.rondeNummer}/afronden`,
+                {
+                    method: "POST",
+                    credentials: "include",
+                }
+            );
+
+            if (!response.ok) {
+                const melding = await response.text();
+                let foutmelding = "Ronde afronden mislukt.";
+
+                if (melding) {
+                    try {
+                        const data = JSON.parse(melding);
+
+                        foutmelding =
+                            typeof data === "string"
+                                ? data
+                                : data.detail || data.title || foutmelding;
+                    } catch {
+                        foutmelding = melding;
+                    }
+                }
+
+                throw new Error(foutmelding);
+            }
+
+            navigate("/speler");
+        } catch (error) {
+            setOpslagFoutmelding(error.message);
+        } finally {
+            setAfrondenBezig(false);
+        }
     }
 
     if (bezig) {
         return (
             <main className="vragenpagina">
+                <button
+                    type="button"
+                    className="dashboard-terug-knop"
+                    onClick={() => navigate("/speler")}
+                >
+                    ← Terug naar dashboard
+                </button>
+
                 <p>Vragen laden...</p>
             </main>
         );
@@ -86,16 +247,32 @@ export default function VragenRondePagina() {
     if (foutmelding) {
         return (
             <main className="vragenpagina">
+                <button
+                    type="button"
+                    className="dashboard-terug-knop"
+                    onClick={() => navigate("/speler")}
+                >
+                    ← Terug naar dashboard
+                </button>
+
                 <p role="alert">{foutmelding}</p>
             </main>
         );
     }
 
-    //ronde niet begonnen
     if (ronde?.status === "NogNietGestart") {
         return (
             <main className="vragenpagina">
+                <button
+                    type="button"
+                    className="dashboard-terug-knop"
+                    onClick={() => navigate("/speler")}
+                >
+                    ← Terug naar dashboard
+                </button>
+
                 <h1>Ronde {ronde.rondeNummer}</h1>
+
                 <p>
                     Deze ronde start op{" "}
                     {new Date(ronde.startdatum).toLocaleString("nl-NL")}.
@@ -104,10 +281,17 @@ export default function VragenRondePagina() {
         );
     }
 
-    // alle ronde statusen isafgesloten op 1?
     if (ronde?.status === "Klaar") {
         return (
             <main className="vragenpagina">
+                <button
+                    type="button"
+                    className="dashboard-terug-knop"
+                    onClick={() => navigate("/speler")}
+                >
+                    ← Terug naar dashboard
+                </button>
+
                 <p>Alle rondes zijn gespeeld.</p>
             </main>
         );
@@ -115,6 +299,15 @@ export default function VragenRondePagina() {
 
     return (
         <main className="vragenpagina">
+            <button
+                type="button"
+                className="dashboard-terug-knop"
+                onClick={terugNaarDashboard}
+                disabled={opslaanBezig || afrondenBezig}
+            >
+                ← Terug naar dashboard
+            </button>
+
             <h1>Ronde {ronde?.rondeNummer}</h1>
 
             <p className="vragen-omschrijving">
@@ -123,54 +316,89 @@ export default function VragenRondePagina() {
             </p>
 
             <div className="vragenformulier">
-                {vragen.map((vraag, index) => (
-                    <section className="vraagkaart" key={vraag.id}>
-                        <h2>Vraag {index + 1}</h2>
+                {vragen.length === 0 ? (
+                    <p>
+                        Er zijn nog geen vragen beschikbaar voor deze ronde.
+                    </p>
+                ) : (
+                    vragen.map((vraag, index) => (
+                        <section className="vraagkaart" key={vraag.id}>
+                            <h2>Vraag {index + 1}</h2>
 
-                        <p>{vraag.tekst}</p>
+                            <p className="vraag-categorie">
+                                {vraag.categorie}
+                            </p>
 
-                        <label htmlFor={`vraag-${vraag.id}`}>
-                            Jouw keuze
-                        </label>
+                            <p>{vraag.tekst}</p>
 
-                        <strong className="gekozen-waarde">
-                            {Number(antwoorden[vraag.id]).toFixed(2)}
-                        </strong>
+                            <label htmlFor={`vraag-${vraag.id}`}>
+                                Jouw keuze
+                            </label>
 
-                        <input
-                            id={`vraag-${vraag.id}`}
-                            type="range"
-                            min={vraag.min}
-                            max={vraag.max}
-                            step="0.01"
-                            value={antwoorden[vraag.id] ?? vraag.min}
-                            onChange={(event) =>
-                                veranderAntwoord(
-                                    vraag.id,
-                                    Number(event.target.value)
-                                )
-                            }
-                        />
+                            <strong className="gekozen-waarde">
+                                {Number(
+                                    antwoorden[vraag.id] ?? vraag.min
+                                ).toLocaleString("nl-NL", {
+                                    maximumFractionDigits: 2,
+                                })}
+                            </strong>
 
-                        <div className="slider-grenzen">
-                            <small>
-                                Min: {vraag.min}
-                            </small>
+                            <input
+                                id={`vraag-${vraag.id}`}
+                                type="range"
+                                min={vraag.min}
+                                max={vraag.max}
+                                step="0.01"
+                                value={antwoorden[vraag.id] ?? vraag.min}
+                                onChange={(event) =>
+                                    veranderAntwoord(
+                                        vraag.id,
+                                        Number(event.target.value)
+                                    )
+                                }
+                            />
 
-                            <small>
-                                Max: {vraag.max}
-                            </small>
-                        </div>
-                    </section>
-                ))}
+                            <div className="slider-grenzen">
+                                <small>Min: {vraag.min}</small>
+                                <small>Max: {vraag.max}</small>
+                            </div>
+                        </section>
+                    ))
+                )}
 
-                <button
-                    type="button"
-                    className="doorgaan-knop"
-                    onClick={() => navigate("/test")}
-                >
-                    Doorgaan
-                </button>
+                {opslagBericht && (
+                    <p role="status">{opslagBericht}</p>
+                )}
+
+                {opslagFoutmelding && (
+                    <p role="alert">{opslagFoutmelding}</p>
+                )}
+
+                {vragen.length > 0 && (
+                    <>
+                        <button
+                            type="button"
+                            className="doorgaan-knop"
+                            onClick={slaAntwoordenOp}
+                            disabled={opslaanBezig || afrondenBezig}
+                        >
+                            {opslaanBezig
+                                ? "Antwoorden opslaan..."
+                                : "Antwoorden opslaan"}
+                        </button>
+
+                        <button
+                            type="button"
+                            className="doorgaan-knop"
+                            onClick={rondAf}
+                            disabled={opslaanBezig || afrondenBezig}
+                        >
+                            {afrondenBezig
+                                ? "Ronde afronden..."
+                                : "Ronde afronden"}
+                        </button>
+                    </>
+                )}
             </div>
         </main>
     );

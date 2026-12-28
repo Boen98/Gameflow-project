@@ -37,6 +37,13 @@
     line-height: 1.6;
 }
 
+.dashboard-rechts {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
 .dashboard-status {
     display: flex;
     flex-direction: column;
@@ -56,6 +63,56 @@
 .dashboard-status strong {
     color: #e87979;
     font-size: 15px;
+}
+
+.dashboard-acties {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.dashboard-actie {
+    padding: 11px 16px;
+    border-radius: 6px;
+    border: 1px solid #57202a;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+
+.dashboard-actie--verlaten {
+    background: #7f1d1d;
+    color: white;
+}
+
+.dashboard-actie--verlaten:hover {
+    background: #991b1b;
+}
+
+.dashboard-actie--uitloggen {
+    background: #20191b;
+    color: white;
+}
+
+.dashboard-actie--uitloggen:hover {
+    background: #38282c;
+}
+
+.dashboard-actie:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.dashboard-foutmelding {
+    color: #ff7777;
+    background: #251315;
+    border: 1px solid #7f1d1d;
+    border-radius: 6px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
 }
 
 .dashboard-sectie {
@@ -264,6 +321,15 @@
         align-items: flex-start;
         flex-direction: column;
     }
+
+    .dashboard-rechts {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .dashboard-acties {
+        justify-content: flex-start;
+    }
 }
 
 @media (max-width: 550px) {
@@ -295,5 +361,32 @@
 
     .slot-icoon {
         font-size: 10px;
+    }
+
+    .dashboard-acties {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .dashboard-actie {
+        width: 100%;
+    }
+
+    .spelstap-afgerond {
+    border-color: #35583b;
+    }
+
+    .spelstap-afgerond .stap-nummer {
+        background: #245c32;
+        color: #fff;
+    }
+
+    .spelstap-afgerond .stap-status {
+        color: #8fce9a;
+    }
+
+    .spelstap-afgerond .slot-icoon {
+        color: #a7d9ae;
+        background: #1f3525;
     }
 }

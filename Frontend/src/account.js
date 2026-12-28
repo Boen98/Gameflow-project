@@ -1,34 +1,31 @@
 export const apiUrl = "http://localhost:5104";
 
 export async function haalBestemmingOp() {
-  const antwoord = await fetch(apiUrl + "/auth/me", {
-    credentials: "include",
-    cache: "no-store",
-  });
+    const antwoord = await fetch(apiUrl + "/auth/me", {
+        credentials: "include",
+        cache: "no-store",
+    });
 
-  if (antwoord.status === 401) {
-    return "/";
-  }
+    if (antwoord.status === 401) {
+        return "/";
+    }
 
-  if (!antwoord.ok) {
-    throw new Error("Accountgegevens ophalen mislukt.");
-  }
+    if (!antwoord.ok) {
+        throw new Error("Accountgegevens ophalen mislukt.");
+    }
 
-  const { isAdmin, isSpeler } = await antwoord.json();
+    const { isAdmin, isSpeler, teamId } = await antwoord.json();
 
-  if (isAdmin && isSpeler) {
-    throw new Error(
-      "Dit account heeft zowel de rol Admin als Speler. Laat de rollen corrigeren."
-    );
-  }
+    // Admin krijgt altijd voorrang
+    if (isAdmin) {
+        return "/admin";
+    }
 
-  if (isAdmin) {
-    return "/admin";
-  }
+    // Speler moet bij een team horen
+    if (isSpeler && teamId !== null && teamId !== undefined) {
+        return "/speler";
+    }
 
-  if (isSpeler) {
-    return "/speler";
-  }
-
-  return "/join";
+    // Account zonder team
+    return "/join";
 }

@@ -167,4 +167,26 @@
     .vraagkaart p {
         font-size: 15px;
     }
+
+    .dashboard-terug-knop {
+        background: transparent;
+        color: white;
+        border: 1px solid #ad2032;
+        padding: 10px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .dashboard-terug-knop:hover {
+        background: #ad2032;
+    }
+
+    .vraag-categorie {
+        color: #ad2032;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
 }
