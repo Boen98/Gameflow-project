@@ -11,4 +11,7 @@ public interface IGameSessieStore
     Task<GameSessie> GetGameSessie(int gameSessieId);
 
     Task<GameSessie> StartGameSessie(GameSessie gamesessie);
+
+    Task<List<Ronde>> GetRondes(int gameSessieId);
+
 }
