@@ -9,6 +9,7 @@ public static class TeamEndpoints
         teams.MapDeleteTeamEndpoint();
         teams.MapJoinTeamEndpoint();
         teams.MapPostStartsituatieEndpoint();
+        teams.MapGetTeamRondeEndpoint();
         
         return teams;
     }

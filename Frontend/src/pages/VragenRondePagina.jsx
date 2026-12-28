@@ -6,6 +6,7 @@ import "./vragenronde.css";
 export default function VragenRondePagina() {
     const navigate = useNavigate();
 
+    const [ronde, setRonde] = useState(null); // nieuw
     const [vragen, setVragen] = useState([]);
     const [antwoorden, setAntwoorden] = useState({});
     const [bezig, setBezig] = useState(true);
@@ -14,24 +15,45 @@ export default function VragenRondePagina() {
     useEffect(() => {
         async function haalVragenOp() {
             try {
+                //welke team
+                const me = await fetch(apiUrl + "/auth/me", {
+                    credentials: "include",
+                });
+                const { teamId } = await me.json();
+
+                if (!teamId) {
+                    throw new Error("Je zit nog niet in een team.");
+                }
+
+                // 
                 const response = await fetch(
-                    apiUrl + "/vragen/ronde/1",
+                    apiUrl + `/teams/${teamId}/ronde`,
                     {
                         credentials: "include",
                     }
                 );
 
                 if (!response.ok) {
-                    throw new Error("Vragen ophalen is mislukt.");
+                    // foutmelding
+                    const melding = await response.json().catch(() => null);
+                    throw new Error(
+                        typeof melding === "string"
+                            ? melding
+                            : "Vragen ophalen is mislukt."
+                    );
                 }
 
                 const data = await response.json();
 
-                setVragen(data);
+                setRonde(data); 
+
+                const vragenLijst = data.vragen ?? []; 
+
+                setVragen(vragenLijst);
 
                 const beginAntwoorden = {};
 
-                data.forEach((vraag) => {
+                vragenLijst.forEach((vraag) => {
                     beginAntwoorden[vraag.id] = vraag.min;
                 });
 
@@ -69,9 +91,31 @@ export default function VragenRondePagina() {
         );
     }
 
+    //ronde niet begonnen
+    if (ronde?.status === "NogNietGestart") {
+        return (
+            <main className="vragenpagina">
+                <h1>Ronde {ronde.rondeNummer}</h1>
+                <p>
+                    Deze ronde start op{" "}
+                    {new Date(ronde.startdatum).toLocaleString("nl-NL")}.
+                </p>
+            </main>
+        );
+    }
+
+    // alle ronde statusen isafgesloten op 1?
+    if (ronde?.status === "Klaar") {
+        return (
+            <main className="vragenpagina">
+                <p>Alle rondes zijn gespeeld.</p>
+            </main>
+        );
+    }
+
     return (
         <main className="vragenpagina">
-            <h1>Ronde 1</h1>
+            <h1>Ronde {ronde?.rondeNummer}</h1>
 
             <p className="vragen-omschrijving">
                 Maak de keuzes voor jouw restaurant.
