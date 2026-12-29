@@ -31,6 +31,11 @@ public static class PostTeamRondeAfrondenHandler
             return Results.Forbid();
         }
 
+        if (team.RestauranttypeId is null)
+        {
+            return Results.BadRequest("Vul eerst je startsituatie in.");
+        }
+
         var gameSessie = await db.gameSessies
             .FirstOrDefaultAsync(g => g.GameSessieId == team.GameSessieId);
 
