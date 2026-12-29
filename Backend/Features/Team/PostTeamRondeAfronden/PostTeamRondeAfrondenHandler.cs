@@ -77,17 +77,60 @@ public static class PostTeamRondeAfrondenHandler
             );
         }
 
+        // Start een database-transactie.
+        await using var transactie =
+            await db.Database.BeginTransactionAsync();
+
+        // Verkrijg dezelfde lock als bij het opslaan van antwoorden.
+        var lockVerkregen = await TeamRondeLock.VergrendelAsync(
+            db,
+            teamId,
+            huidigeRonde.Id
+        );
+
+        if (!lockVerkregen)
+        {
+            return Results.Conflict(
+                "Een andere actie voor deze ronde is bezig. Probeer het opnieuw."
+            );
+        }
+
+        // Haal de actuele ronde opnieuw op na het verkrijgen van de lock.
+        var rondeNaLock = await db.rondes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(r => r.Id == huidigeRonde.Id);
+
+        if (rondeNaLock is null)
+        {
+            return Results.NotFound("Ronde niet gevonden.");
+        }
+
         // Controleer of de Game Master de ronde heeft afgesloten.
-        if (huidigeRonde.IsAfgesloten)
+        if (rondeNaLock.IsAfgesloten)
         {
             return Results.Conflict(
                 "Deze ronde is afgesloten door de Game Master."
             );
         }
 
+        // Controleer of een teamgenoot de ronde ondertussen al heeft ingediend.
+        var isAlAfgerond = await db.teamRondeVoortgangen
+            .AnyAsync(v =>
+                v.TeamId == teamId &&
+                v.RondeId == huidigeRonde.Id &&
+                v.IsAfgerond
+            );
+
+        if (isAlAfgerond)
+        {
+            return Results.Conflict(
+                "Deze ronde is al ingediend."
+            );
+        }
+
         // Controleer of de geplande startdatum bereikt is.
         var startdatum = DateTime.SpecifyKind(
-            huidigeRonde.GeplandeStartMoment,
+            rondeNaLock.GeplandeStartMoment,
             DateTimeKind.Utc
         );
 
@@ -120,6 +163,9 @@ public static class PostTeamRondeAfrondenHandler
         voortgang.AfgerondOp = DateTime.UtcNow;
 
         await db.SaveChangesAsync();
+
+        // Sla de voortgang definitief op en geef de lock vrij.
+        await transactie.CommitAsync();
 
         return Results.Ok(new
         {

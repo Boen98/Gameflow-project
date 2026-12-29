@@ -10,6 +10,7 @@ export default function VragenRondePagina() {
     const [teamId, setTeamId] = useState(null);
     const [vragen, setVragen] = useState([]);
     const [antwoorden, setAntwoorden] = useState({});
+    const [gewijzigdeVragen, setGewijzigdeVragen] = useState([]);
     const [bezig, setBezig] = useState(true);
     const [opslaanBezig, setOpslaanBezig] = useState(false);
     const [afrondenBezig, setAfrondenBezig] = useState(false);
@@ -108,6 +109,12 @@ export default function VragenRondePagina() {
             [vraagId]: waarde,
         }));
 
+        setGewijzigdeVragen((vorigeVragen) =>
+            vorigeVragen.includes(vraagId)
+                ? vorigeVragen
+                : [...vorigeVragen, vraagId]
+        );
+
         setOpslagBericht("");
         setOpslagFoutmelding("");
     }
@@ -120,12 +127,28 @@ export default function VragenRondePagina() {
             return nieuweAntwoorden;
         });
 
+        setGewijzigdeVragen((vorigeVragen) =>
+            vorigeVragen.includes(vraagId)
+                ? vorigeVragen
+                : [...vorigeVragen, vraagId]
+        );
+
         setOpslagBericht("");
         setOpslagFoutmelding("");
     }
 
-    async function slaAntwoordenOp() {
+async function slaAntwoordenOp() {
         if (!teamId || !ronde?.rondeNummer || vragen.length === 0) {
+            return true;
+        }
+
+        // Zoek alleen vragen die daadwerkelijk gewijzigd zijn.
+        const gewijzigdeAntwoorden = vragen.filter((vraag) =>
+            gewijzigdeVragen.includes(vraag.id)
+        );
+
+        // Niets gewijzigd? Dan hoeven we niets naar de API te sturen.
+        if (gewijzigdeAntwoorden.length === 0) {
             return true;
         }
 
@@ -144,7 +167,7 @@ export default function VragenRondePagina() {
                         "Content-Type": "application/json",
                     },
                     body: JSON.stringify({
-                        antwoorden: vragen.map((vraag) => ({
+                        antwoorden: gewijzigdeAntwoorden.map((vraag) => ({
                             vraagId: vraag.id,
                             waarde:
                                 antwoorden[vraag.id] === undefined
@@ -156,14 +179,23 @@ export default function VragenRondePagina() {
             );
 
             if (!response.ok) {
-                const melding = await response.json().catch(() => null);
+                const melding = await response.text();
 
                 throw new Error(
-                    typeof melding === "string"
-                        ? melding
-                        : "Antwoorden opslaan mislukt."
+                    melding || "Antwoorden opslaan mislukt."
                 );
             }
+
+            // Verwijder alleen de succesvol opgeslagen wijzigingen.
+            const opgeslagenVraagIds = gewijzigdeAntwoorden.map(
+                (vraag) => vraag.id
+            );
+
+            setGewijzigdeVragen((vorigeVragen) =>
+                vorigeVragen.filter(
+                    (id) => !opgeslagenVraagIds.includes(id)
+                )
+            );
 
             setOpslagBericht("Je antwoorden zijn opgeslagen.");
             return true;
@@ -174,6 +206,7 @@ export default function VragenRondePagina() {
             setOpslaanBezig(false);
         }
     }
+
 
     async function terugNaarDashboard() {
         const opgeslagen = await slaAntwoordenOp();
@@ -286,6 +319,27 @@ export default function VragenRondePagina() {
                 <p>
                     Deze ronde start op{" "}
                     {new Date(ronde.startdatum).toLocaleString("nl-NL")}.
+                </p>
+            </main>
+        );
+    }
+
+    if (ronde?.status === "Afgesloten") {
+        return (
+            <main className="vragenpagina">
+                <button
+                    type="button"
+                    className="dashboard-terug-knop"
+                    onClick={() => navigate("/speler")}
+                >
+                    ← Terug naar dashboard
+                </button>
+
+                <h1>Ronde {ronde.rondeNummer}</h1>
+
+                <p>
+                    Deze ronde is afgesloten door de Game Master.
+                    Je kunt geen antwoorden meer aanpassen of indienen.
                 </p>
             </main>
         );

@@ -88,6 +88,16 @@ public static class GetTeamRondeHandler
             return Results.Ok(new { status = "Klaar" });
         }
 
+        // Controleer of de Game Master de ronde heeft afgesloten.
+        if (ronde.IsAfgesloten)
+        {
+            return Results.Ok(new
+            {
+                status = "Afgesloten",
+                rondeNummer = ronde.Nummer
+            });
+        }
+
         // Controleer of de geplande startdatum bereikt is.
         var startdatum = DateTime.SpecifyKind(
             ronde.GeplandeStartMoment,
