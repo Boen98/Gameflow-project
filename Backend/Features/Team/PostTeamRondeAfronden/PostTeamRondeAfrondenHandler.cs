@@ -55,19 +55,21 @@ public static class PostTeamRondeAfrondenHandler
             .OrderBy(r => r.Nummer)
             .ToListAsync();
 
-        // Zoek de eerste ronde die dit team nog niet heeft afgerond.
+        // Zoek welke rondes dit team heeft afgerond.
         var afgerondeRondeIds = await db.teamRondeVoortgangen
             .Where(v => v.TeamId == teamId && v.IsAfgerond)
             .Select(v => v.RondeId)
             .ToListAsync();
 
+        // Zoek de eerste ronde die niet afgerond en niet afgesloten is.
         var huidigeRonde = rondes.FirstOrDefault(
-            r => !afgerondeRondeIds.Contains(r.Id)
+            r => !afgerondeRondeIds.Contains(r.Id) &&
+                 !r.IsAfgesloten
         );
 
         if (huidigeRonde is null)
         {
-            return Results.BadRequest("Alle rondes zijn al afgerond.");
+            return Results.BadRequest("Er zijn geen openstaande rondes meer.");
         }
 
         if (huidigeRonde.Nummer != rondeNummer)
@@ -109,7 +111,7 @@ public static class PostTeamRondeAfrondenHandler
         if (rondeNaLock.IsAfgesloten)
         {
             return Results.Conflict(
-                "Deze ronde is afgesloten door de Game Master."
+                "Deze ronde is afgesloten door de Game Master. Ga verder met de volgende ronde."
             );
         }
 

@@ -77,25 +77,18 @@ public static class GetTeamRondeHandler
             .Select(v => v.RondeId)
             .ToListAsync();
 
-        // Zoek de eerste ronde die dit team nog niet heeft afgerond.
+        // Zoek de eerste ronde die niet afgerond en niet afgesloten is.
         var ronde = rondes
             .OrderBy(r => r.Nummer)
-            .FirstOrDefault(r => !afgerondeRondeIds.Contains(r.Id));
+            .FirstOrDefault(r =>
+                !afgerondeRondeIds.Contains(r.Id) &&
+                !r.IsAfgesloten
+            );
 
-        // Als er geen openstaande rondes meer zijn, is het team klaar.
+        // Als er geen beschikbare rondes meer zijn, is het team klaar.
         if (ronde is null)
         {
             return Results.Ok(new { status = "Klaar" });
-        }
-
-        // Controleer of de Game Master de ronde heeft afgesloten.
-        if (ronde.IsAfgesloten)
-        {
-            return Results.Ok(new
-            {
-                status = "Afgesloten",
-                rondeNummer = ronde.Nummer
-            });
         }
 
         // Controleer of de geplande startdatum bereikt is.
