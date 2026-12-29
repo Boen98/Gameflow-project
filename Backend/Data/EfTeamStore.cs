@@ -114,12 +114,14 @@ public class EfTeamStore : ITeamStore
         {
             return (false, "Je bent al een Lid van deze team");
         }
-        var vrijLid = team.Leden.OrderBy(l => l.Id).FirstOrDefault();
-    
-         if (vrijLid.UserID is not null)
+        var vrijLid = team.Leden
+            .OrderBy(l => l.Id)
+            .FirstOrDefault(l => l.UserID == null);
+
+        if (vrijLid is null)
         {
-        return (false, "Dit team is al gekoppeld aan een andere speler.");
-      }
+            return (false, "Dit team heeft geen vrije spelersplek meer.");
+        }
 
       var zitAlInTeam = await _db.teams.AnyAsync(t => t.GameSessieId == gameCode && t.Leden.Any(l => l.UserID == userId));
 
@@ -176,5 +178,33 @@ public class EfTeamStore : ITeamStore
         var willekeurigType = restauranttypeIds[Random.Shared.Next(restauranttypeIds.Count)];
 
         await ZetRestauranttype(teamId, willekeurigType);
+    }
+
+    public async Task<bool> LeaveTeam(int teamId, string userId)
+    {
+        var team = await _db.teams
+            .Include(team => team.Leden)
+            .FirstOrDefaultAsync(team => team.Id == teamId);
+
+        if (team is null)
+        {
+            return false;
+        }
+
+        var teamLid = team.Leden
+            .FirstOrDefault(lid => lid.UserID == userId);
+
+        if (teamLid is null)
+        {
+            return false;
+        }
+
+        // Koppeling tussen speler en team verwijderen.
+        // Het team en de andere leden blijven bestaan.
+        teamLid.UserID = null;
+
+        await _db.SaveChangesAsync();
+
+        return true;
     }
 }

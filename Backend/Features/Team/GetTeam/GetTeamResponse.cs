@@ -7,4 +7,7 @@ public record GetTeamResponse(
     List<TeamLid> Leden,
     int GameSessieId,
     int? RestauranttypeId,
-    DateTime? StartsituatieDeadline);
+    DateTime? StartsituatieDeadline,
+    string GameStatus,
+    int AantalIngesteldeRondes
+);
