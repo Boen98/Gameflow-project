@@ -37,6 +37,18 @@ public static class PostTeamAntwoordenHandler
             return Results.BadRequest("Vul eerst je startsituatie in.");
         }
 
+        // Haal het gekozen restauranttype op.
+        var restauranttype = await db.Restauranttypes
+            .FirstOrDefaultAsync(r => r.Id == team.RestauranttypeId);
+
+        if (restauranttype is null)
+        {
+            return Results.BadRequest("Restauranttype niet gevonden.");
+        }
+
+        // Bereken de toegestane menuprijzen.
+        var menuprijzen = Simulatie.BerekenMenuprijzen(restauranttype.Prijs);
+
         var gameSessie = await db.gameSessies
             .FirstOrDefaultAsync(g =>
                 g.GameSessieId == team.GameSessieId);
@@ -87,6 +99,14 @@ public static class PostTeamAntwoordenHandler
             );
         }
 
+        // Controleer of de Game Master de ronde heeft afgesloten.
+        if (huidigeRonde.IsAfgesloten)
+        {
+            return Results.Conflict(
+                "Deze ronde is afgesloten door de Game Master."
+            );
+        }
+
         var startdatum = DateTime.SpecifyKind(
             huidigeRonde.GeplandeStartMoment,
             DateTimeKind.Utc
@@ -122,13 +142,43 @@ public static class PostTeamAntwoordenHandler
             );
         }
 
-        // Controleer of de antwoorden binnen de toegestane waarden vallen.
+        // Controleer alleen antwoorden die daadwerkelijk zijn ingevuld.
         foreach (var antwoord in request.Antwoorden)
         {
+            if (!antwoord.Waarde.HasValue)
+            {
+                continue;
+            }
+
             var vraag = vragen.First(v => v.Id == antwoord.VraagId);
 
-            if (antwoord.Waarde < vraag.Min ||
-                antwoord.Waarde > vraag.Max)
+            // Controleer of de gekozen menuprijs een toegestane prijs is.
+            if (vraag.Beslissing == Beslissing.Menuprijs)
+            {
+                if (antwoord.Waarde.Value != menuprijzen.Laag &&
+                    antwoord.Waarde.Value != menuprijzen.Normaal &&
+                    antwoord.Waarde.Value != menuprijzen.Hoog)
+                {
+                    return Results.BadRequest(
+                        "Kies een van de drie toegestane menuprijzen voor jouw restauranttype."
+                    );
+                }
+
+                continue;
+            }
+
+            // Personeelsaantallen moeten hele getallen zijn.
+            if (vraag.Beslissing == Beslissing.Personeel &&
+                decimal.Truncate(antwoord.Waarde.Value) != antwoord.Waarde.Value)
+            {
+                return Results.BadRequest(
+                    "Het aantal medewerkers moet een heel getal zijn."
+                );
+            }
+
+            // Controleer de normale minimum- en maximumwaarden.
+            if (antwoord.Waarde.Value < vraag.Min ||
+                antwoord.Waarde.Value > vraag.Max)
             {
                 return Results.BadRequest(
                     $"Het antwoord op vraag {vraag.Id} valt buiten de toegestane waarden."
@@ -142,15 +192,26 @@ public static class PostTeamAntwoordenHandler
                         vraagIds.Contains(a.VraagId))
             .ToListAsync();
 
-        // Werk bestaande antwoorden bij of maak nieuwe aan.
+        // Werk antwoorden bij, voeg ze toe of verwijder ze wanneer ze leeg zijn.
         foreach (var antwoord in request.Antwoorden)
         {
             var bestaandAntwoord = bestaandeAntwoorden
                 .FirstOrDefault(a => a.VraagId == antwoord.VraagId);
 
+            // Een lege waarde betekent dat de vraag onbeantwoord is.
+            if (!antwoord.Waarde.HasValue)
+            {
+                if (bestaandAntwoord is not null)
+                {
+                    db.teamAntwoorden.Remove(bestaandAntwoord);
+                }
+
+                continue;
+            }
+
             if (bestaandAntwoord is not null)
             {
-                bestaandAntwoord.Waarde = antwoord.Waarde;
+                bestaandAntwoord.Waarde = antwoord.Waarde.Value;
             }
             else
             {
@@ -158,7 +219,7 @@ public static class PostTeamAntwoordenHandler
                 {
                     TeamId = teamId,
                     VraagId = antwoord.VraagId,
-                    Waarde = antwoord.Waarde
+                    Waarde = antwoord.Waarde.Value
                 });
             }
         }

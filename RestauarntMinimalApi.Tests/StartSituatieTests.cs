@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 public class StartsituatieTests
@@ -20,6 +21,8 @@ public class StartsituatieTests
         public Task<Team?> GetTeam(int id) => Task.FromResult(TeamOmTerugTeGeven);
         public Task<List<Team>> GetTeams(int id) => Task.FromResult(new List<Team>());
         public Task<bool> DeleteTeam(int id) => Task.FromResult(false);
+        public Task<bool> LeaveTeam(int teamId, string userId)
+            => Task.FromResult(false);
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
 
@@ -34,6 +37,15 @@ public class StartsituatieTests
 
             return Task.CompletedTask;
         }
+    }
+
+    private static GameFlowDb MaakDb()
+    {
+        var options = new DbContextOptionsBuilder<GameFlowDb>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        return new GameFlowDb(options);
     }
 
     private class FakeGameSessieStore : IGameSessieStore
@@ -231,7 +243,18 @@ public class StartsituatieTests
             RondesOmTerugTeGeven = MaakRondeInDeToekomst()
         };
 
-        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore());
+        using var db = MaakDb();
+
+        db.Restauranttypes.Add(new Restauranttype
+        {
+            Id = 2,
+            Naam = "Cafe",
+            Prijs = 10m
+        });
+
+        await db.SaveChangesAsync();
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore(), db);
 
         var status = Assert.IsAssignableFrom<IStatusCodeHttpResult>(resultaat);
         Assert.Equal(200, status.StatusCode);
@@ -249,7 +272,9 @@ public class StartsituatieTests
             RondesOmTerugTeGeven = MaakRondeInDeToekomst()
         };
 
-        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore());
+        using var db = MaakDb();
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore(), db);
 
         var badRequest = Assert.IsType<BadRequest<string>>(resultaat);
         Assert.Equal("Vul eerst je startsituatie in.", badRequest.Value);
@@ -261,7 +286,9 @@ public class StartsituatieTests
         var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = MaakTeam(null, "andere-speler"), TypeBijAutomatischInvullen = 2 };
         var gameSessieStore = new FakeGameSessieStore { GameSessieOmTerugTeGeven = MaakGameSessie(2, DateTime.UtcNow.AddMinutes(-5)) };
 
-        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore());
+        using var db = MaakDb();
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore(), db);
 
         Assert.IsType<ForbidHttpResult>(resultaat);
         Assert.Equal(0, teamStore.AantalKeerAutomatischIngevuld);

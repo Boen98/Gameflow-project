@@ -7,5 +7,5 @@ public class TeamAntwoordItemDTO
 {
     public int VraagId { get; set; }
 
-    public decimal Waarde { get; set; }
+    public decimal? Waarde { get; set; }
 }

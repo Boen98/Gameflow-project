@@ -72,6 +72,14 @@ public static class PostTeamRondeAfrondenHandler
             );
         }
 
+        // Controleer of de Game Master de ronde heeft afgesloten.
+        if (huidigeRonde.IsAfgesloten)
+        {
+            return Results.Conflict(
+                "Deze ronde is afgesloten door de Game Master."
+            );
+        }
+
         // Controleer of de geplande startdatum bereikt is.
         var startdatum = DateTime.SpecifyKind(
             huidigeRonde.GeplandeStartMoment,
@@ -83,30 +91,7 @@ public static class PostTeamRondeAfrondenHandler
             return Results.BadRequest("Deze ronde is nog niet gestart.");
         }
 
-        // Controleer of alle vragen een opgeslagen antwoord hebben.
-        var vraagIds = await db.vragen
-            .Where(v => v.RondeNummer == rondeNummer)
-            .Select(v => v.Id)
-            .ToListAsync();
-
-        if (vraagIds.Count == 0)
-        {
-            return Results.BadRequest("Deze ronde heeft geen vragen.");
-        }
-
-        var opgeslagenVraagIds = await db.teamAntwoorden
-            .Where(a => a.TeamId == teamId &&
-                        vraagIds.Contains(a.VraagId))
-            .Select(a => a.VraagId)
-            .Distinct()
-            .ToListAsync();
-
-        if (opgeslagenVraagIds.Count != vraagIds.Count)
-        {
-            return Results.BadRequest(
-                "Sla eerst alle antwoorden van deze ronde op."
-            );
-        }
+        // Een ronde mag ook met onbeantwoorde vragen worden afgerond.
 
         // Maak de voortgang aan of werk deze bij.
         var voortgang = await db.teamRondeVoortgangen

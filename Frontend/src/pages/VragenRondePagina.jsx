@@ -64,12 +64,9 @@ export default function VragenRondePagina() {
                     return;
                 }
 
-                // Begin met de minimumwaarde van iedere vraag.
+                // Begin met een lege lijst.
+                // Vragen zijn standaard onbeantwoord.
                 const beginAntwoorden = {};
-
-                vragenLijst.forEach((vraag) => {
-                    beginAntwoorden[vraag.id] = vraag.min;
-                });
 
                 // Haal eerder opgeslagen antwoorden op.
                 const opgeslagenResponse = await fetch(
@@ -89,7 +86,7 @@ export default function VragenRondePagina() {
                 const opgeslagenAntwoorden =
                     await opgeslagenResponse.json();
 
-                // Vervang de beginwaarden door eerder opgeslagen waarden.
+                // Vul alleen vragen in waarvoor een antwoord bestaat.
                 opgeslagenAntwoorden.forEach((antwoord) => {
                     beginAntwoorden[antwoord.vraagId] = antwoord.waarde;
                 });
@@ -110,6 +107,18 @@ export default function VragenRondePagina() {
             ...vorigeAntwoorden,
             [vraagId]: waarde,
         }));
+
+        setOpslagBericht("");
+        setOpslagFoutmelding("");
+    }
+
+    // Verwijder een antwoord zodat de vraag weer onbeantwoord is.
+    function verwijderAntwoord(vraagId) {
+        setAntwoorden((vorigeAntwoorden) => {
+            const nieuweAntwoorden = { ...vorigeAntwoorden };
+            delete nieuweAntwoorden[vraagId];
+            return nieuweAntwoorden;
+        });
 
         setOpslagBericht("");
         setOpslagFoutmelding("");
@@ -137,9 +146,10 @@ export default function VragenRondePagina() {
                     body: JSON.stringify({
                         antwoorden: vragen.map((vraag) => ({
                             vraagId: vraag.id,
-                            waarde: Number(
-                                antwoorden[vraag.id] ?? vraag.min
-                            ),
+                            waarde:
+                                antwoorden[vraag.id] === undefined
+                                    ? null
+                                    : Number(antwoorden[vraag.id]),
                         })),
                     }),
                 }
@@ -182,7 +192,7 @@ export default function VragenRondePagina() {
         setOpslagBericht("");
         setOpslagFoutmelding("");
 
-        // Sla eerst alle antwoorden op.
+        // Sla eerst de ingevulde en lege antwoorden op.
         const opgeslagen = await slaAntwoordenOp();
 
         if (!opgeslagen) {
@@ -313,6 +323,7 @@ export default function VragenRondePagina() {
             <p className="vragen-omschrijving">
                 Maak de keuzes voor jouw restaurant.
                 Verplaats de sliders om jouw antwoorden in te stellen.
+                Je hoeft niet iedere vraag te beantwoorden.
             </p>
 
             <div className="vragenformulier">
@@ -321,49 +332,172 @@ export default function VragenRondePagina() {
                         Er zijn nog geen vragen beschikbaar voor deze ronde.
                     </p>
                 ) : (
-                    vragen.map((vraag, index) => (
-                        <section className="vraagkaart" key={vraag.id}>
-                            <h2>Vraag {index + 1}</h2>
+                    vragen.map((vraag, index) => {
+                        const isMenuprijs =
+                            vraag.beslissing === "Menuprijs";
 
-                            <p className="vraag-categorie">
-                                {vraag.categorie}
-                            </p>
+                        const isPersoneel =
+                            vraag.beslissing === "Personeel";
 
-                            <p>{vraag.tekst}</p>
+                        const isIngevuld =
+                            antwoorden[vraag.id] !== undefined;
 
-                            <label htmlFor={`vraag-${vraag.id}`}>
-                                Jouw keuze
-                            </label>
+                        return (
+                            <section className="vraagkaart" key={vraag.id}>
+                                <h2>Vraag {index + 1}</h2>
 
-                            <strong className="gekozen-waarde">
-                                {Number(
-                                    antwoorden[vraag.id] ?? vraag.min
-                                ).toLocaleString("nl-NL", {
-                                    maximumFractionDigits: 2,
-                                })}
-                            </strong>
+                                <p className="vraag-categorie">
+                                    {vraag.categorie}
+                                </p>
 
-                            <input
-                                id={`vraag-${vraag.id}`}
-                                type="range"
-                                min={vraag.min}
-                                max={vraag.max}
-                                step="0.01"
-                                value={antwoorden[vraag.id] ?? vraag.min}
-                                onChange={(event) =>
-                                    veranderAntwoord(
-                                        vraag.id,
-                                        Number(event.target.value)
-                                    )
-                                }
-                            />
+                                <p>{vraag.tekst}</p>
 
-                            <div className="slider-grenzen">
-                                <small>Min: {vraag.min}</small>
-                                <small>Max: {vraag.max}</small>
-                            </div>
-                        </section>
-                    ))
+                                {isMenuprijs ? (
+                                    <>
+                                        <label>Jouw keuze</label>
+
+                                        {vraag.menuprijsOpties?.length > 0 ? (
+                                            <div className="menuprijs-opties">
+                                                {vraag.menuprijsOpties.map(
+                                                    (prijs, prijsIndex) => (
+                                                        <label
+                                                            className={`menuprijs-optie ${
+                                                                isIngevuld &&
+                                                                Number(antwoorden[vraag.id]) ===
+                                                                    Number(prijs)
+                                                                    ? "menuprijs-optie-geselecteerd"
+                                                                    : ""
+                                                            }`}
+                                                            key={prijsIndex}
+                                                        >
+                                                            <input
+                                                                type="radio"
+                                                                name={`vraag-${vraag.id}`}
+                                                                value={prijs}
+                                                                checked={
+                                                                    isIngevuld &&
+                                                                    Number(antwoorden[vraag.id]) ===
+                                                                        Number(prijs)
+                                                                }
+                                                                onChange={() =>
+                                                                    veranderAntwoord(
+                                                                        vraag.id,
+                                                                        Number(prijs)
+                                                                    )
+                                                                }
+                                                                disabled={
+                                                                    opslaanBezig ||
+                                                                    afrondenBezig
+                                                                }
+                                                            />
+
+                                                            <span>
+                                                                {Number(
+                                                                    prijs
+                                                                ).toLocaleString(
+                                                                    "nl-NL",
+                                                                    {
+                                                                        style: "currency",
+                                                                        currency: "EUR",
+                                                                    }
+                                                                )}
+                                                            </span>
+                                                        </label>
+                                                    )
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <p>
+                                                Menuprijsopties zijn niet beschikbaar.
+                                            </p>
+                                        )}
+
+                                        {!isIngevuld && (
+                                            <p className="vraag-onbeantwoord">
+                                                Nog geen antwoord gekozen.
+                                            </p>
+                                        )}
+                                    </>
+                                ) : isIngevuld ? (
+                                    <>
+                                        <label htmlFor={`vraag-${vraag.id}`}>
+                                            Jouw keuze
+                                        </label>
+
+                                        <strong className="gekozen-waarde">
+                                            {Number(
+                                                antwoorden[vraag.id]
+                                            ).toLocaleString("nl-NL", {
+                                                maximumFractionDigits: isPersoneel
+                                                    ? 0
+                                                    : 2,
+                                            })}
+                                        </strong>
+
+                                        <input
+                                            id={`vraag-${vraag.id}`}
+                                            type="range"
+                                            min={vraag.min}
+                                            max={vraag.max}
+                                            step={
+                                                isPersoneel ? "1" : "0.01"
+                                            }
+                                            value={antwoorden[vraag.id]}
+                                            onChange={(event) =>
+                                                veranderAntwoord(
+                                                    vraag.id,
+                                                    Number(event.target.value)
+                                                )
+                                            }
+                                            disabled={
+                                                opslaanBezig || afrondenBezig
+                                            }
+                                        />
+
+                                        <div className="slider-grenzen">
+                                            <small>Min: {vraag.min}</small>
+                                            <small>Max: {vraag.max}</small>
+                                        </div>
+                                    </>
+                                ) : (
+                                    <div className="vraag-onbeantwoord">
+                                        <p>Nog geen antwoord gekozen.</p>
+
+                                        <button
+                                            type="button"
+                                            className="doorgaan-knop"
+                                            onClick={() =>
+                                                veranderAntwoord(
+                                                    vraag.id,
+                                                    vraag.min
+                                                )
+                                            }
+                                            disabled={
+                                                opslaanBezig || afrondenBezig
+                                            }
+                                        >
+                                            Vraag beantwoorden
+                                        </button>
+                                    </div>
+                                )}
+
+                                {isIngevuld && (
+                                    <button
+                                        type="button"
+                                        className="antwoord-wissen-knop"
+                                        onClick={() =>
+                                            verwijderAntwoord(vraag.id)
+                                        }
+                                        disabled={
+                                            opslaanBezig || afrondenBezig
+                                        }
+                                    >
+                                        Antwoord wissen
+                                    </button>
+                                )}
+                            </section>
+                        );
+                    })
                 )}
 
                 {opslagBericht && (

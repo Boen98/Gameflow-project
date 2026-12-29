@@ -56,6 +56,18 @@ public static class GetTeamRondeHandler
             return Results.BadRequest("Vul eerst je startsituatie in.");
         }
 
+        // Haal de basisprijs van het gekozen restauranttype op.
+        var restauranttype = await db.Restauranttypes
+            .FirstOrDefaultAsync(r => r.Id == team.RestauranttypeId);
+
+        if (restauranttype is null)
+        {
+            return Results.BadRequest("Restauranttype niet gevonden.");
+        }
+
+        // Bereken de drie toegestane menuprijzen.
+        var menuprijzen = Simulatie.BerekenMenuprijzen(restauranttype.Prijs);
+
         // Haal alle rondes van de gamesessie op.
         var rondes = await gameSessieStore.GetRondes(team.GameSessieId);
 
@@ -105,8 +117,12 @@ public static class GetTeamRondeHandler
                 v.Id,
                 v.Tekst,
                 categorie = v.Categorie.ToString(),
+                beslissing = v.Beslissing.ToString(),
                 v.Min,
-                v.Max
+                v.Max,
+                menuprijsOpties = v.Beslissing == Beslissing.Menuprijs
+                    ? new[] { menuprijzen.Laag, menuprijzen.Normaal, menuprijzen.Hoog }
+                    : Array.Empty<decimal>()
             })
         });
     }
