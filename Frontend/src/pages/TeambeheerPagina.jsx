@@ -101,6 +101,24 @@ export default function TeambeheerPagina() {
         setFoutmelding(error.message);
     }
  }
+ async function LidToevoegen(teamId){
+    try {
+        const antwoord = await fetch(apiUrl +`/teams/${teamId}/leden`, {
+            method: "POST",
+            credentials: "include",
+        });
+
+        if (!antwoord.ok) {
+        throw new Error(" lid kon niet worden toegevoegd.");
+        }
+         const nieuwLid = await antwoord.json();
+
+        setTeams((huidige) => huidige.map((team) => team.id === teamId? { ...team, leden: [...team.leden, nieuwLid] }: team));
+    }
+    catch(error){
+         setFoutmelding(error.message);
+    }
+ }
 
     return (
         <div className="teambeheer-pagina">
@@ -165,6 +183,7 @@ export default function TeambeheerPagina() {
                 </div>
                                 ))}
                             </div>
+                            <button onClick={() => {LidToevoegen(team.id)}}>+ Lid toevoegen</button>
                         </article>
                     ))}
                 </section>

@@ -12,6 +12,7 @@ public static class TeamEndpoints
         teams.MapGetTeamRondeEndpoint();
         teams.MapPostTeamToevoegenEndpoint();
         teams.MapDeleteLidEndpoint();
+        teams.MapLidToevoegenEndpoint();
         
         return teams;
     }

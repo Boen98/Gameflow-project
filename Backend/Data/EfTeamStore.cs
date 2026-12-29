@@ -232,4 +232,24 @@ public async Task<Team?> AddTeam(int gamesessieid)
     await _db.SaveChangesAsync();
     return true;
 }
+public async Task<TeamLid?> AddLid(int teamid)
+{
+    var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamid);
+
+    if (team is null)
+    {
+        return null;
+    }
+
+    var lid = new TeamLid
+    {
+        Naam = $"Naam { team.Leden.Count + 1}",
+        TeamId = team.Id
+    };
+
+    _db.Add(lid);
+    await _db.SaveChangesAsync();
+    return lid;
+}
+
 }
