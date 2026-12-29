@@ -2,6 +2,6 @@ public static class DeleteTeamEndpoint
 {
     public static RouteHandlerBuilder MapDeleteTeamEndpoint(this RouteGroupBuilder group)
     {
-        return group.MapDelete("", DeleteTeamHandler.Handle).RequireAuthorization("canManageGameSessions");
+        return group.MapDelete("/{teamid}", DeleteTeamHandler.Handle).RequireAuthorization("canManageGameSessions");
     }
 }

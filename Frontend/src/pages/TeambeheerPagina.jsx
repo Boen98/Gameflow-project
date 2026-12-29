@@ -1,0 +1,174 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router";
+import { apiUrl } from "../account";
+import "./teambeheer.css";
+
+export default function TeambeheerPagina() {
+    const { id } = useParams(); // het sessie-id uit de URL
+
+    const [teams, setTeams] = useState([]);
+    const [bezig, setBezig] = useState(true);
+    const [foutmelding, setFoutmelding] = useState("");
+
+    useEffect(() => {
+        async function haalTeamsOp() {
+            try {
+                // De API zoekt alle teams met dit sessie-id
+                const antwoord = await fetch(apiUrl + `/teams?id=${id}`, {
+                    credentials: "include",
+                });
+
+                if (!antwoord.ok) {
+                    throw new Error("De teams konden niet worden geladen.");
+                }
+
+                setTeams(await antwoord.json());
+            } catch (error) {
+                setFoutmelding(error.message);
+            } finally {
+                setBezig(false);
+            }
+        }
+
+        haalTeamsOp();
+    }, [id]);
+
+    const aantalLeden = teams.reduce(
+        (totaal, team) => totaal + team.leden.length,
+        0
+    );
+
+    async function verwijderTeam(teamId){
+
+    try {
+        const antwoord = await fetch(apiUrl + `/teams/${teamId}`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+
+        if (!antwoord.ok) {
+            throw new Error("Het team kon niet worden verwijderd.");
+        }
+
+        setTeams((huidige) => huidige.filter((team) => team.id !== teamId));
+
+    } 
+    catch (error) 
+    {
+    setFoutmelding(error.message);
+    }
+    }
+
+    async function teamToevoegen(){
+
+         try {
+        const antwoord = await fetch(apiUrl + `/teams?id=${id}`, {
+            method: "POST",
+            credentials: "include",
+        });
+
+        if (!antwoord.ok) {
+            throw new Error("Het team kon niet worden toegevoegd.");
+        }
+
+        const nieuwTeam = await antwoord.json();
+        setTeams((huidige) => [...huidige, nieuwTeam]);
+    } catch (error) {
+        setFoutmelding(error.message);
+    }
+ }
+
+ async function verwijderLid(teamId, lidId){
+
+    try {
+        const antwoord = await fetch(apiUrl + `/teams/${teamId}/leden/${lidId}`, {
+            method: "DELETE",
+            credentials: "include",
+        });
+
+        if (!antwoord.ok) {
+            throw new Error("Het lid kon niet worden verwijderd.");
+        }
+
+        setTeams((huidige) =>
+            huidige.map((team) =>
+                team.id === teamId
+                    ? { ...team, leden: team.leden.filter((lid) => lid.id !== lidId) }
+                    : team
+            )
+        );
+    } catch (error) {
+        setFoutmelding(error.message);
+    }
+ }
+
+    return (
+        <div className="teambeheer-pagina">
+            <main>
+                <header id="Koptekst">
+                    <div>
+                        <h1>Teambeheer</h1>
+                        <p>Beheer de teams en voeg nieuwe leden toe.</p>
+                    </div>
+
+                    
+                    <button id="TeamToevoegenKnop" type="button" onClick= { () =>{teamToevoegen()} }>+ team toevoegen</button>
+                </header>
+
+                <section id="TeamStats">
+                    <div id="teamstat1">
+                        <strong>{teams.length}</strong>
+                        <h2>Restaurants</h2>
+                    </div>
+
+                    <div id="teamstat2">
+                        <strong>{aantalLeden}</strong>
+                        <h2>Medewerkers</h2>
+                    </div>
+                </section>
+
+                <div id="balk"></div>
+
+                {bezig && <p className="melding">Teams laden...</p>}
+
+                {foutmelding && (
+                    <p className="melding" role="alert">{foutmelding}</p>
+                )}
+
+            {!bezig && teams.length === 1 && (
+                <p className="hint"> Een sessie moet minstens 1 team hebben, dus dit team kan niet worden verwijderd.</p>
+            )}
+
+                <section id="team-container" className={teams.length <= 2 ? "weinig-teams" : ""}>
+                    {teams.map((team) => (
+                        <article className="restaurant" key={team.id}>
+                            <div className="restaurant-header">
+                                <div className="imageblok">
+                                    <img src={team.afbeelding} alt={team.alt} />
+                                </div>
+
+                                <h3>{team.teamnaam}</h3>
+
+                                
+                                <button className="team-sluiten" type="button" aria-label={`Verwijder ${team.teamnaam}`} disabled={teams.length <= 1} onClick= {() => {verwijderTeam(team.id)}}>X</button>
+                            </div>
+
+                            <div className="Teamnamen">
+                                <p className="teamcode">Code: {team.teamcode}</p>
+
+            {team.leden.map((lid) => (
+                <div className="lid-rij" key={lid.id}>
+
+                    <span>{lid.naam}</span>
+                    <button className="lid-verwijderen"type="button" aria-label={`Verwijder ${lid.naam}`} disabled={team.leden.length <= 1} onClick = {() => verwijderLid(team.id, lid.id)}>X</button>
+
+                </div>
+                                ))}
+                            </div>
+                        </article>
+                    ))}
+                </section>
+            </main>
+        </div>
+    );
+}

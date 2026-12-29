@@ -1,6 +1,7 @@
 import "./gamesessie.css";
 import { useState } from "react";
 import { apiUrl } from "../account";
+import { Link } from "react-router";
 
 export default function GameSessieAanmakenPagina() {
     const [aantalRondes, setAantalRondes] = useState(1);
@@ -92,6 +93,7 @@ export default function GameSessieAanmakenPagina() {
 
     return (
         <main className="gamesessie-pagina">
+        {gamesessieId && (<Link to={`/admin/gamesessies/${gamesessieId}/teams`} target="_blank"> Teams en teamcodes bekijken</Link>)}
             <h1>Gamesessie aanmaken</h1>
 
             <form

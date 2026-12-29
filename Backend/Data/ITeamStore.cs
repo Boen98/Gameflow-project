@@ -13,4 +13,8 @@ public interface ITeamStore
    Task<bool> ZetRestauranttype(int teamId, int restauranttypeId);
 
    Task VulStartsituatieAan(int teamId);
+
+   Task<Team?> AddTeam(int gamesessieid);
+
+   Task<bool> DeleteLid(int teamid, int lidid);
 } 

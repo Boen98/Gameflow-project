@@ -9,6 +9,7 @@ import Testpagina from "./pages/testpagina";
 import GameSessieAanmakenPagina from "./pages/GameSessieAanmakenPagina";
 import StartSituatiePagina from "./pages/StartSituatiePagina";
 import VragenRondePagina from "./pages/VragenRondePagina";
+import TeambeheerPagina from "./pages/TeambeheerPagina";
 
 function BeschermdePagina({ pad, children }) {
   const [bestemming, setBestemming] = useState(null);
@@ -124,6 +125,15 @@ export default function App() {
         path="/test"
         element={<Navigate to="/speler" replace />}
       />
+
+      <Route
+    path="/admin/gamesessies/:id/teams"
+    element={
+        <BeschermdePagina key="teambeheer" pad="/admin">
+            <TeambeheerPagina />
+        </BeschermdePagina>
+    }
+/>
     </Routes>
   );
 }
