@@ -9,6 +9,10 @@ public interface ITeamStore
     Task <bool> DeleteTeam(int teamid);
 
    Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId);
+   
+   Task<bool> ZetRestauranttype(int teamId, int restauranttypeId);
 
-   Task ZetRestauranttype(Team team, int restauranttypeId);
+   Task<bool> LeaveTeam(int teamId, string userId);
+
+   Task VulStartsituatieAan(int teamId);
 } 

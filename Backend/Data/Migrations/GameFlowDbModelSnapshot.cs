@@ -307,6 +307,34 @@ namespace RestauarntMinimalApi.Migrations
                     b.ToTable("teams");
                 });
 
+            modelBuilder.Entity("TeamAntwoord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("VraagId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Waarde")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VraagId");
+
+                    b.HasIndex("TeamId", "VraagId")
+                        .IsUnique();
+
+                    b.ToTable("teamAntwoorden");
+                });
+
             modelBuilder.Entity("TeamLid", b =>
                 {
                     b.Property<int>("Id")
@@ -330,6 +358,36 @@ namespace RestauarntMinimalApi.Migrations
                     b.HasIndex("TeamId");
 
                     b.ToTable("TeamLid");
+                });
+
+            modelBuilder.Entity("TeamRondeVoortgang", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("AfgerondOp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsAfgerond")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("RondeId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RondeId");
+
+                    b.HasIndex("TeamId", "RondeId")
+                        .IsUnique();
+
+                    b.ToTable("teamRondeVoortgangen");
                 });
 
             modelBuilder.Entity("User", b =>
@@ -500,10 +558,40 @@ namespace RestauarntMinimalApi.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("TeamAntwoord", b =>
+                {
+                    b.HasOne("Team", null)
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Vraag", null)
+                        .WithMany()
+                        .HasForeignKey("VraagId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("TeamLid", b =>
                 {
                     b.HasOne("Team", null)
                         .WithMany("Leden")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("TeamRondeVoortgang", b =>
+                {
+                    b.HasOne("Ronde", null)
+                        .WithMany()
+                        .HasForeignKey("RondeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Team", null)
+                        .WithMany()
                         .HasForeignKey("TeamId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
