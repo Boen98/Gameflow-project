@@ -17,14 +17,24 @@ public class StartsituatieTests
         // Welk type de fake kiest als de tijd om is, null betekent dat de tijd nog niet om is
         public int? TypeBijAutomatischInvullen { get; set; }
 
+        public Team? AddTeamResultaat { get; set; }
+        public TeamLid? AddLidResultaat { get; set; }
+        public bool DeleteTeamResultaat { get; set; }
+        public bool DeleteLidResultaat { get; set; }
+        public bool LeaveTeamResultaat { get; set; }
+
         public Task<List<Team>> Post(int aantalTeams, int aantalLeden, int gamesessieid) => Task.FromResult(new List<Team>());
         public Task<Team?> GetTeam(int id) => Task.FromResult(TeamOmTerugTeGeven);
         public Task<List<Team>> GetTeams(int id) => Task.FromResult(new List<Team>());
-        public Task<bool> DeleteTeam(int id) => Task.FromResult(false);
-        public Task<bool> LeaveTeam(int teamId, string userId)
-            => Task.FromResult(false);
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
+        public Task<Team?> AddTeam(int id) => Task.FromResult(AddTeamResultaat);
+        public Task<TeamLid?> AddLid(int teamid) => Task.FromResult(AddLidResultaat);
+        public Task<bool> DeleteTeam(int id) => Task.FromResult(DeleteTeamResultaat);
+        public Task<bool> DeleteLid(int teamId, int lidId) => Task.FromResult(DeleteLidResultaat);
+        public Task<bool> LeaveTeam(int teamId, string userId) => Task.FromResult(LeaveTeamResultaat);
+        public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
+        public Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam) => Task.FromResult(true);
 
         public Task VulStartsituatieAan(int teamId)
         {

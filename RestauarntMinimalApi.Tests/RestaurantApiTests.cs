@@ -261,6 +261,11 @@ public class unitTests
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
         public Task VulStartsituatieAan(int teamId) => Task.CompletedTask;
+        public Task<Team?> AddTeam(int id) => Task.FromResult<Team?>(null);
+        public Task<TeamLid?> AddLid(int teamid) => Task.FromResult<TeamLid?>(null);
+        public Task<bool> DeleteLid(int teamId, int lidId) => Task.FromResult(false);
+        public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
+        public Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam) => Task.FromResult(true);
     }
     
         [Fact]
