@@ -13,6 +13,8 @@ public class GameFlowDb : IdentityDbContext<User>
     public DbSet<Ronde> rondes { get; set; } = null!;
     public DbSet<Restauranttype> Restauranttypes { get; set; } = null!;
     public DbSet<Vraag> vragen { get; set; } = null!;
+    public DbSet<TeamAntwoord> teamAntwoorden { get; set; } = null!;
+    public DbSet<TeamRondeVoortgang> teamRondeVoortgangen { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -41,5 +43,26 @@ public class GameFlowDb : IdentityDbContext<User>
          modelBuilder.Entity<Vraag>() .Property(v => v.Min) .HasPrecision(18, 2);
          modelBuilder.Entity<Vraag>() .Property(v => v.Max)  .HasPrecision(18, 2);
 
+         // Een team kan per vraag maar één antwoord hebben.
+         modelBuilder.Entity<TeamAntwoord>().HasIndex(a => new { a.TeamId, a.VraagId })
+            .IsUnique();
+
+         // De gekozen waarde wordt opgeslagen met twee decimalen.
+         modelBuilder.Entity<TeamAntwoord>().Property(a => a.Waarde).HasPrecision(18, 2);
+
+         // Koppel het antwoord aan het team.
+         modelBuilder.Entity<TeamAntwoord>().HasOne<Team>().WithMany().HasForeignKey(a => a.TeamId).OnDelete(DeleteBehavior.Cascade);
+
+         // Koppel het antwoord aan de vraag.
+         modelBuilder.Entity<TeamAntwoord>().HasOne<Vraag>().WithMany().HasForeignKey(a => a.VraagId).OnDelete(DeleteBehavior.Restrict);
+         // Een team kan per ronde maar één voortgangsregistratie hebben.
+         modelBuilder.Entity<TeamRondeVoortgang>().HasIndex(v => new { v.TeamId, v.RondeId }).IsUnique();
+
+         // Koppel de voortgang aan het team.
+         modelBuilder.Entity<TeamRondeVoortgang>().HasOne<Team>().WithMany().HasForeignKey(v => v.TeamId).OnDelete(DeleteBehavior.Cascade);
+
+         // Koppel de voortgang aan de ronde.
+         modelBuilder.Entity<TeamRondeVoortgang>().HasOne<Ronde>().WithMany().HasForeignKey(v => v.RondeId).OnDelete(DeleteBehavior.Restrict);
+           
     }
 }

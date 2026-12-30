@@ -48,8 +48,10 @@ public static class GetTeamHandler
             team.Leden,
             team.GameSessieId,
             team.RestauranttypeId,
-            deadline);
-
+            deadline,
+            gameSessie?.GameStatus ?? "",
+            gameSessie?.AantalIngesteldeRondes ?? 0
+        );
         return Results.Ok(response);
     }
 }

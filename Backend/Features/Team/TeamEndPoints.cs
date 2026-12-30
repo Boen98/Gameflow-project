@@ -13,6 +13,10 @@ public static class TeamEndpoints
         teams.MapPostTeamToevoegenEndpoint();
         teams.MapDeleteLidEndpoint();
         teams.MapLidToevoegenEndpoint();
+        teams.MapLeaveTeamEndpoint();
+        teams.MapPostTeamAntwoordenEndpoint();
+        teams.MapGetTeamAntwoordenEndpoint();
+        teams.MapPostTeamRondeAfrondenEndpoint();
         
         return teams;
     }

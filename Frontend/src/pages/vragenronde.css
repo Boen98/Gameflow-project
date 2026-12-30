@@ -167,4 +167,74 @@
     .vraagkaart p {
         font-size: 15px;
     }
+
+    .dashboard-terug-knop {
+        background: transparent;
+        color: white;
+        border: 1px solid #ad2032;
+        padding: 10px 16px;
+        border-radius: 6px;
+        cursor: pointer;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .dashboard-terug-knop:hover {
+        background: #ad2032;
+    }
+
+    .vraag-categorie {
+        color: #ad2032;
+        font-size: 14px;
+        font-weight: bold;
+        margin-bottom: 8px;
+    }
+
+    .vraag-onbeantwoord p {
+    color: #aaa;
+    margin-bottom: 12px;
+    }
+
+    .antwoord-wissen-knop {
+        margin-top: 12px;
+        background: transparent;
+        color: #e87979;
+        border: 1px solid #57202a;
+        border-radius: 6px;
+        padding: 8px 12px;
+        cursor: pointer;
+    }
+
+    .antwoord-wissen-knop:hover {
+        background: #20191b;
+    }
+
+    .menuprijs-opties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 15px 0;
+    }
+
+    .menuprijs-optie {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 18px;
+        background: #20191b;
+        border: 1px solid #57202a;
+        border-radius: 6px;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .menuprijs-optie input {
+        accent-color: #b91c1c;
+        cursor: pointer;
+    }
+
+    .menuprijs-optie-geselecteerd {
+        border-color: #b91c1c;
+        background: #382023;
+    }
 }
