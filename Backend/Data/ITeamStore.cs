@@ -15,4 +15,5 @@ public interface ITeamStore
    Task<bool> LeaveTeam(int teamId, string userId);
 
    Task VulStartsituatieAan(int teamId);
-} 
+   Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId);
+}

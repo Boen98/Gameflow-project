@@ -25,6 +25,7 @@ public class StartsituatieTests
             => Task.FromResult(false);
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
+        public Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId) => throw new NotSupportedException();
 
         public Task VulStartsituatieAan(int teamId)
         {

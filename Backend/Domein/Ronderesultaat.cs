@@ -2,6 +2,7 @@ public class Ronderesultaat
 {
     public int Id { get; set; }
     public int RondeVoortgangId { get; set; }
+    public TeamRondeVoortgang RondeVoortgang { get; set; } = null!;
     public decimal Omzet { get; set; }
     public decimal Kosten { get; set; }
     public decimal Winst { get; set; }

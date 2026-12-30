@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
 
-namespace RestauarntMinimalApi.Migrations
+namespace RestauarntMinimalApi.Data.Migrations
 {
     [DbContext(typeof(GameFlowDb))]
     partial class GameFlowDbModelSnapshot : ModelSnapshot
@@ -266,6 +266,63 @@ namespace RestauarntMinimalApi.Migrations
                         .IsUnique();
 
                     b.ToTable("rondes");
+                });
+
+            modelBuilder.Entity("Ronderesultaat", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AantalKlanten")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("BerekendOp")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Bezetting")
+                        .HasPrecision(18, 12)
+                        .HasColumnType("decimal(18,12)");
+
+                    b.Property<decimal>("Cash")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Duurzaamheid")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)");
+
+                    b.Property<decimal>("Klanttevredenheid")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal>("Kosten")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal>("Omzet")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("RondeVoortgangId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Score")
+                        .HasPrecision(18, 12)
+                        .HasColumnType("decimal(18,12)");
+
+                    b.Property<decimal>("Winst")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RondeVoortgangId")
+                        .IsUnique();
+
+                    b.ToTable("ronderesultaten");
                 });
 
             modelBuilder.Entity("Team", b =>
@@ -547,6 +604,17 @@ namespace RestauarntMinimalApi.Migrations
                         .HasForeignKey("GameSessieId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Ronderesultaat", b =>
+                {
+                    b.HasOne("TeamRondeVoortgang", "RondeVoortgang")
+                        .WithOne()
+                        .HasForeignKey("Ronderesultaat", "RondeVoortgangId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RondeVoortgang");
                 });
 
             modelBuilder.Entity("Team", b =>

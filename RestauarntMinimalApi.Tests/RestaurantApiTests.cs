@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 using Xunit;
 
 public class unitTests
@@ -22,8 +23,9 @@ public class unitTests
         ];
         var antwoorden = new Dictionary<int, decimal> { [1] = 10m, [2] = 3m };
 
-        // Zonder indiening gebruiken we de minimumprijs en één medewerker, ook als er antwoorden zijn opgeslagen.
-        var beslissingen = RondeBeslissingen.Bepaal(vragen, antwoorden, new Dictionary<Beslissing, decimal>(), isIngeleverd);
+        // Zonder indiening gebruiken we de lage menuprijs en één medewerker, ook als er antwoorden zijn opgeslagen.
+        var beslissingen = RondeBeslissingen.Bepaal(vragen, antwoorden, new Dictionary<Beslissing, decimal>(),
+            isIngeleverd, Simulatie.BerekenMenuprijzen(cafe.Prijs).Laag);
         var resultaat = Ronderesultaat.Bereken(cafe, null, beslissingen, ScoreNormen.WinstNormCafe, isIngeleverd, DateTime.UnixEpoch);
 
         Assert.Equal(verwachteGasten, resultaat.AantalKlanten);
@@ -78,7 +80,7 @@ public class unitTests
         };
 
         // Een opgeslagen antwoord telt pas na indienen. Personeel wordt deze ronde niet gevraagd.
-        var (waarden, leeg) = RondeBeslissingen.Bepaal(vragen, antwoorden, vorigeWaarden, isIngeleverd);
+        var (waarden, leeg) = RondeBeslissingen.Bepaal(vragen, antwoorden, vorigeWaarden, isIngeleverd, lageMenuprijs: 8m);
 
         Assert.Contains((Beslissing.Menuprijs, (decimal)verwachtePrijs), waarden);
         Assert.Contains((Beslissing.Marketingbudget, 0m), waarden);
@@ -111,6 +113,131 @@ public class unitTests
         var score = RondeScoreBerekening.Bereken(resultaat, ScoreNormen.WinstNormFastfood, isIngeleverd, legeBeslissingen);
 
         Assert.Equal((decimal)verwachteScore, score);
+    }
+
+    [Theory]
+    [InlineData(true, true, 90, 1080, 860, 750)]
+    [InlineData(false, true, 30, 288, 520, 668)]
+    [InlineData(true, false, 90, 864, 860, 695)]
+    public async Task BerekenTeamRonde_BewaartEenResultaatMetDeJuistePunten(bool ingeleverd, bool prijsBeantwoord,
+        int gasten, int omzet, int kosten, int tevredenheidInTienden)
+    {
+        var opties = new DbContextOptionsBuilder<GameFlowDb>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new GameFlowDb(opties);
+        var (team, ronde) = await MaakTeamEnEersteRonde(db, ingeleverd, prijsBeantwoord);
+
+        ITeamStore store = new EfTeamStore(db);
+        if (!ingeleverd)
+        {
+            // Een open ronde krijgt pas een definitief resultaat zodra het team indient of de ronde sluit.
+            ronde.IsAfgesloten = false;
+            await db.SaveChangesAsync();
+            await Assert.ThrowsAsync<InvalidOperationException>(() => store.BerekenTeamRonde(team.Id, ronde.Id));
+            Assert.Empty(await db.ronderesultaten.ToListAsync());
+            ronde.IsAfgesloten = true;
+            await db.SaveChangesAsync();
+        }
+
+        var resultaat = await store.BerekenTeamRonde(team.Id, ronde.Id);
+
+        Assert.Equal(gasten, resultaat.AantalKlanten);
+        Assert.Equal((decimal)omzet, resultaat.Omzet);
+        Assert.Equal((decimal)kosten, resultaat.Kosten);
+        Assert.Equal(omzet - kosten, resultaat.Winst);
+        Assert.Equal(2_000m + resultaat.Winst, resultaat.Cash);
+        Assert.Equal(tevredenheidInTienden / 10m, resultaat.Klanttevredenheid);
+        Assert.Equal(70m, resultaat.Duurzaamheid);
+
+        // Een leeg prijsantwoord kost alleen de winstpunten. Een niet-ingeleverde ronde geeft nul punten.
+        var volledigeScore = RondeScoreBerekening.Bereken(resultaat, ScoreNormen.WinstNormFastfood, true,
+            new HashSet<Beslissing>());
+        var winstpunten = ScoreBerekening.Punten(resultaat.Winst, ScoreNormen.WinstNormFastfood, ScoreNormen.WinstMaxPunten);
+        decimal verwachteScore = ingeleverd ? volledigeScore - (prijsBeantwoord ? 0m : winstpunten) : 0m;
+        Assert.Equal(Math.Round(verwachteScore, 10), Math.Round(resultaat.Score, 10));
+
+        // Een nieuwe aanvraag leest dezelfde rij en maakt geen tweede voortgang of berekening aan.
+        await using var controleDb = new GameFlowDb(opties);
+        var opnieuw = await new EfTeamStore(controleDb).BerekenTeamRonde(team.Id, ronde.Id);
+        var voortgang = Assert.Single(await controleDb.teamRondeVoortgangen.ToListAsync());
+        Assert.Equal(ingeleverd, voortgang.IsAfgerond);
+        Assert.Equal(voortgang.Id, resultaat.RondeVoortgangId);
+        Assert.Equal(resultaat.Id, opnieuw.Id);
+        Assert.Equal(resultaat.BerekendOp, opnieuw.BerekendOp);
+        Assert.Single(await controleDb.ronderesultaten.ToListAsync());
+    }
+
+    [Fact]
+    public async Task BerekenTeamRonde_NeemtDeVorigeStandEnNietOpnieuwGevraagdeWaardenOver()
+    {
+        var opties = new DbContextOptionsBuilder<GameFlowDb>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new GameFlowDb(opties);
+        var (team, ronde1) = await MaakTeamEnEersteRonde(db, ingeleverd: true, prijsBeantwoord: true);
+        var ronde2 = new Ronde { GameSessieId = team.GameSessieId, Nummer = 2, IsAfgesloten = true };
+        var ronde3 = new Ronde { GameSessieId = team.GameSessieId, Nummer = 3, IsAfgesloten = true };
+        db.rondes.AddRange(ronde2, ronde3);
+        var vraag = new Vraag { RondeNummer = 2, Beslissing = Beslissing.Duurzaamheidsbudget, Min = 0m, Max = 2_000m };
+        db.vragen.Add(vraag);
+        await db.SaveChangesAsync();
+        db.teamRondeVoortgangen.Add(new TeamRondeVoortgang { TeamId = team.Id, RondeId = ronde2.Id, IsAfgerond = true });
+        db.teamAntwoorden.Add(new TeamAntwoord { TeamId = team.Id, VraagId = vraag.Id, Waarde = 100m });
+        await db.SaveChangesAsync();
+
+        var store = new EfTeamStore(db);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.BerekenTeamRonde(team.Id, ronde2.Id));
+        var eerste = await store.BerekenTeamRonde(team.Id, ronde1.Id);
+        var tweede = await store.BerekenTeamRonde(team.Id, ronde2.Id);
+        var derde = await store.BerekenTeamRonde(team.Id, ronde3.Id);
+
+        // Prijs, personeel en inkoop van ronde 1 blijven gelden, ook als twee rondes er niet naar vragen.
+        Assert.Equal(eerste.Omzet, tweede.Omzet);
+        Assert.Equal(eerste.AantalKlanten, derde.AantalKlanten);
+        Assert.Equal(eerste.Omzet, derde.Omzet);
+        Assert.Equal(eerste.Cash + tweede.Winst, tweede.Cash);
+        Assert.Equal(eerste.Klanttevredenheid + 5m, tweede.Klanttevredenheid);
+        Assert.Equal(eerste.Duurzaamheid + 1m, tweede.Duurzaamheid);
+        Assert.Equal(tweede.Cash + derde.Winst, derde.Cash);
+        Assert.Equal(tweede.Duurzaamheid + 1m, derde.Duurzaamheid);
+        Assert.Equal(0m, derde.Score);
+        Assert.Equal(3, await db.ronderesultaten.CountAsync());
+    }
+
+    private static async Task<(Team Team, Ronde Ronde)> MaakTeamEnEersteRonde(
+        GameFlowDb db, bool ingeleverd, bool prijsBeantwoord)
+    {
+        await RestauranttypeSeeder.SeedAsync(db);
+        await VraagSeeder.SeedRonde1(db);
+        var restauranttype = await db.Restauranttypes.SingleAsync(r => r.Naam == "Fast food restaurant");
+        var ronde = new Ronde { Nummer = 1, IsAfgesloten = true };
+        var sessie = new GameSessie { Rondes = [ronde] };
+        db.gameSessies.Add(sessie);
+        await db.SaveChangesAsync();
+        var team = new Team { Teamcode = "TEST", GameSessieId = sessie.GameSessieId, RestauranttypeId = restauranttype.Id };
+        db.teams.Add(team);
+        await db.SaveChangesAsync();
+
+        if (ingeleverd)
+        {
+            db.teamRondeVoortgangen.Add(new TeamRondeVoortgang
+            {
+                TeamId = team.Id, RondeId = ronde.Id, IsAfgerond = true, AfgerondOp = DateTime.UnixEpoch
+            });
+        }
+
+        // Sla ook bij een niet-ingeleverd team conceptantwoorden op om te testen dat ze niet meetellen.
+        var vragen = await db.vragen.Where(v => v.RondeNummer == 1).ToListAsync();
+        foreach (var vraag in vragen.Where(v => prijsBeantwoord || v.Beslissing != Beslissing.Menuprijs))
+        {
+            decimal waarde = vraag.Beslissing switch
+            {
+                Beslissing.Menuprijs => 12m,
+                Beslissing.Personeel => 3m,
+                Beslissing.Inkoopbudget => 360m,
+                _ => vraag.Min
+            };
+            db.teamAntwoorden.Add(new TeamAntwoord { TeamId = team.Id, VraagId = vraag.Id, Waarde = waarde });
+        }
+        await db.SaveChangesAsync();
+        return (team, ronde);
     }
 
     [Fact]
@@ -370,6 +497,7 @@ public class unitTests
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
         public Task VulStartsituatieAan(int teamId) => Task.CompletedTask;
+        public Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId) => throw new NotSupportedException();
     }
     
         [Fact]

@@ -15,6 +15,7 @@ public class GameFlowDb : IdentityDbContext<User>
     public DbSet<Vraag> vragen { get; set; } = null!;
     public DbSet<TeamAntwoord> teamAntwoorden { get; set; } = null!;
     public DbSet<TeamRondeVoortgang> teamRondeVoortgangen { get; set; } = null!;
+    public DbSet<Ronderesultaat> ronderesultaten { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +64,21 @@ public class GameFlowDb : IdentityDbContext<User>
 
          // Koppel de voortgang aan de ronde.
          modelBuilder.Entity<TeamRondeVoortgang>().HasOne<Ronde>().WithMany().HasForeignKey(v => v.RondeId).OnDelete(DeleteBehavior.Restrict);
+
+         // De een-op-een-koppeling dwingt maximaal één resultaat per team en ronde af.
+         modelBuilder.Entity<Ronderesultaat>(resultaat =>
+         {
+            resultaat.HasOne(r => r.RondeVoortgang).WithOne()
+                .HasForeignKey<Ronderesultaat>(r => r.RondeVoortgangId);
+            resultaat.Property(r => r.Omzet).HasPrecision(18, 2);
+            resultaat.Property(r => r.Kosten).HasPrecision(18, 2);
+            resultaat.Property(r => r.Winst).HasPrecision(18, 2);
+            resultaat.Property(r => r.Cash).HasPrecision(18, 2);
+            resultaat.Property(r => r.Klanttevredenheid).HasPrecision(5, 2);
+            resultaat.Property(r => r.Duurzaamheid).HasPrecision(7, 4);
+            resultaat.Property(r => r.Bezetting).HasPrecision(18, 12);
+            resultaat.Property(r => r.Score).HasPrecision(18, 12);
+         });
            
     }
 }
