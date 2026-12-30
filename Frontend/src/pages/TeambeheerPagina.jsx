@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { apiUrl } from "../account";
 import "./teambeheer.css";
+import BewerkbareTekst from "./BewerkbareTekst";
 
 export default function TeambeheerPagina() {
     const { id } = useParams(); // het sessie-id uit de URL
@@ -101,6 +102,54 @@ export default function TeambeheerPagina() {
         setFoutmelding(error.message);
     }
  }
+ async function wijzigTeamnaam(teamId, nieuweNaam) {
+    try {
+        const antwoord = await fetch(apiUrl + `/teams/${teamId}`, {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ naam: nieuweNaam }),
+        });
+
+        if (!antwoord.ok) {
+            throw new Error("De teamnaam kon niet worden gewijzigd.");
+        }
+
+        setTeams((huidige) =>
+            huidige.map((team) =>
+                team.id === teamId ? { ...team, teamnaam: nieuweNaam } : team
+            )
+        );
+        return true;
+    } catch (error) {
+        setFoutmelding(error.message);
+        return false;
+    }
+}
+
+async function wijzigLidnaam(teamId, lidId, nieuweNaam) {
+    try {
+        const antwoord = await fetch(apiUrl + `/teams/${teamId}/leden/${lidId}`, {
+            method: "PUT",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ naam: nieuweNaam }),
+        });
+
+        if (!antwoord.ok) {
+            throw new Error("De naam kon niet worden gewijzigd.");
+        }
+
+        setTeams((huidige) => huidige.map((team) => team.id === teamId? {...team, leden: team.leden.map((lid) => lid.id === lidId ? { ...lid, naam: nieuweNaam } : lid),} : team));
+
+        return true;
+
+    } catch (error) {
+        setFoutmelding(error.message);
+        return false;
+    }
+}
+
  async function LidToevoegen(teamId){
     try {
         const antwoord = await fetch(apiUrl +`/teams/${teamId}/leden`, {
@@ -165,7 +214,9 @@ export default function TeambeheerPagina() {
                                     <img src={team.afbeelding} alt={team.alt} />
                                 </div>
 
-                                <h3>{team.teamnaam}</h3>
+                            <h3>
+                            <BewerkbareTekst waarde={team.teamnaam} onOpslaan={(nieuw) => wijzigTeamnaam(team.id, nieuw)} />
+                            </h3>
 
                                 
                                 <button className="team-sluiten" type="button" aria-label={`Verwijder ${team.teamnaam}`} disabled={teams.length <= 1} onClick= {() => {verwijderTeam(team.id)}}>X</button>
@@ -177,7 +228,7 @@ export default function TeambeheerPagina() {
             {team.leden.map((lid) => (
                 <div className="lid-rij" key={lid.id}>
 
-                    <span>{lid.naam}</span>
+                    <BewerkbareTekst waarde={lid.naam} onOpslaan={(nieuw) => wijzigLidnaam(team.id, lid.id, nieuw)} />
                     <button className="lid-verwijderen"type="button" aria-label={`Verwijder ${lid.naam}`} disabled={team.leden.length <= 1} onClick = {() => verwijderLid(team.id, lid.id)}>X</button>
 
                 </div>

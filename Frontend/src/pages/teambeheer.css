@@ -181,6 +181,24 @@
     color: #f2f2f2;
 }
 
+.teambeheer-pagina .bewerkbaar {
+    cursor: text;
+}
+
+.teambeheer-pagina .bewerkbaar:hover {      
+    border-bottom: 2px solid #b42d3c
+}
+
+.teambeheer-pagina .bewerk-input {
+    width: 100%;
+    padding: 4px 8px;
+    background: #1a1013;
+    border: 1px solid #b42d3c;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+}
+
 .teambeheer-pagina .lid-rij {
     display: flex;
     align-items: center;

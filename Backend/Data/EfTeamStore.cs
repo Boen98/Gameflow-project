@@ -282,4 +282,26 @@ public async Task<TeamLid?> AddLid(int teamid)
 
         return true;
     }
+
+    public async Task<bool> WijzigTeamnaamAsync(int teamId, string naam)
+    {
+        var team = await _db.teams.FirstOrDefaultAsync(t => t.Id == teamId);
+        if (team is null) return false;
+
+        team.Teamnaam = naam;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam)
+    {
+        var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamId);
+
+        var lid = team?.Leden.FirstOrDefault(l => l.Id == lidId);
+        if (lid is null) return false;
+
+        lid.Naam = naam;
+        await _db.SaveChangesAsync();
+        return true;
+    }
 }

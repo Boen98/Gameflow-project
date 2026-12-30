@@ -17,6 +17,8 @@ public static class TeamEndpoints
         teams.MapPostTeamAntwoordenEndpoint();
         teams.MapGetTeamAntwoordenEndpoint();
         teams.MapPostTeamRondeAfrondenEndpoint();
+        teams.MapWijzigTeamnaamEndpoint();
+        teams.MapWijzigLidnaamEndpoint();
         
         return teams;
     }

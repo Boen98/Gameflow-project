@@ -21,4 +21,8 @@ public interface ITeamStore
    Task<bool> DeleteLid(int teamid, int lidid);
    
    Task<TeamLid?> AddLid(int teamid);
+
+   Task<bool> WijzigTeamnaamAsync(int teamId, string naam);
+
+   Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam);
 } 
