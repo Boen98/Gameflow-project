@@ -286,6 +286,32 @@ public void Ronde2_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
     Assert.All(vragen, v => Assert.True(v.Min < v.Max));
 }
 
+    [Fact]
+    public void Ronde3_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
+    {
+        var vragen = VraagSeeder.MaakRonde3();
+
+        Assert.Equal(6, vragen.Count);
+        Assert.All(vragen, v => Assert.Equal(3, v.RondeNummer));
+        Assert.Equal(3, vragen.Select(v => v.Categorie).Distinct().Count());
+        Assert.All(vragen.GroupBy(v => v.Categorie), groep => Assert.Equal(2, groep.Count()));
+        Assert.Equal(6, vragen.Select(v => v.Beslissing).Distinct().Count());
+        Assert.All(vragen, v => Assert.True(v.Min < v.Max));
+    }
+
+    [Fact]
+    public void Ronde3_HeeftAndereTekstenEnHogereMaximaDanRonde2()
+    {
+        var ronde2 = VraagSeeder.MaakRonde2();
+
+        Assert.All(VraagSeeder.MaakRonde3(), vraag =>
+        {
+            var vorige = ronde2.Single(v => v.Beslissing == vraag.Beslissing);
+            Assert.NotEqual(vorige.Tekst, vraag.Tekst);
+            Assert.True(vraag.Max > vorige.Max);
+        });
+    }
+
 
     [Fact]
      public async Task GeefEenLegeLijstTerugAlsErGeenTeamsZijn()
