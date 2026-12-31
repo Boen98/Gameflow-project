@@ -12,6 +12,7 @@ import VragenRondePagina from "./pages/VragenRondePagina";
 import TeambeheerPagina from "./pages/TeambeheerPagina";
 import DashboardPagina from "./pages/DashboardPagina";
 import GameSessieOverzichtPagina from "./pages/GameSessieOverzichtPagina";
+import TeamRestaurantPagina from "./pages/TeamRestaurantPagina";
 
 function BeschermdePagina({ pad, children }) {
     const [bestemming, setBestemming] = useState(null);
@@ -152,8 +153,17 @@ export default function App() {
       <Route
     path="/admin/gamesessies/overzicht"
     element={
-        <BeschermdePagina key="gamesessies" pad="/admin">
+        <BeschermdePagina key="gamesessie-overzicht" pad="/admin">
             <GameSessieOverzichtPagina />
+        </BeschermdePagina>
+    }
+/>
+
+<Route
+    path="/speler/team/:id"
+    element={
+        <BeschermdePagina key="teamrestaurant" pad="/speler">
+            <TeamRestaurantPagina />
         </BeschermdePagina>
     }
 />

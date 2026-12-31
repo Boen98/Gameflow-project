@@ -19,6 +19,7 @@ public static class TeamEndpoints
         teams.MapPostTeamRondeAfrondenEndpoint();
         teams.MapWijzigTeamnaamEndpoint();
         teams.MapWijzigLidnaamEndpoint();
+        teams.MapPutTeamEndpoint();
         
         return teams;
     }

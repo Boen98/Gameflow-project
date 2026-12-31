@@ -12,12 +12,20 @@ export default function TeambeheerPagina() {
     const [foutmelding, setFoutmelding] = useState("");
 
     useEffect(() => {
+        let timer;
         async function haalTeamsOp() {
             try {
                 // De API zoekt alle teams met dit sessie-id
                 const antwoord = await fetch(apiUrl + `/teams?id=${id}`, {
                     credentials: "include",
+                    cache: "no-store"
                 });
+
+                //toegevoegd om requests te verminderen als er iemand op de pagina komt zonder rechten
+                if (antwoord.status === 401 || antwoord.status === 403) {
+                    clearInterval(timer);
+                    throw new Error("Je hebt geen toegang tot deze pagina.");
+                }
 
                 if (!antwoord.ok) {
                     throw new Error("De teams konden niet worden geladen.");
@@ -32,6 +40,10 @@ export default function TeambeheerPagina() {
         }
 
         haalTeamsOp();
+         timer = setInterval(haalTeamsOp, 5000);
+
+        return () => clearInterval(timer);
+
     }, [id]);
 
     const aantalLeden = teams.reduce(
@@ -234,7 +246,7 @@ async function wijzigLidnaam(teamId, lidId, nieuweNaam) {
                 </div>
                                 ))}
                             </div>
-                            <button onClick={() => {LidToevoegen(team.id)}}>+ Lid toevoegen</button>
+                            <button className="lidtoevoegenbutton" onClick={() => {LidToevoegen(team.id)}}>+ Lid toevoegen</button>
                         </article>
                     ))}
                 </section>

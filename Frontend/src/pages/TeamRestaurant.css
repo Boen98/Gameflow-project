@@ -1,0 +1,153 @@
+.restaurant-pagina * {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.restaurant-pagina {
+    background-color: #0f0f10;
+    min-height: 100vh;
+    color: #f2f2f2;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.restaurant-pagina main {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 48px 24px 64px;
+}
+
+.restaurant-pagina #Koptekst {
+    margin-bottom: 32px;
+}
+
+.restaurant-pagina #Koptekst h1 {
+    margin-bottom: 10px;
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+}
+
+.restaurant-pagina #Koptekst p {
+    font-size: 16px;
+    line-height: 1.6;
+    color: #b8b8bc;
+}
+
+.restaurant-pagina #team-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.restaurant-pagina #team-container.weinig-teams {
+    grid-template-columns: minmax(250px, 420px);
+    justify-content: center;
+}
+
+.restaurant-pagina .restaurant {
+    padding: 20px;
+    background-color: #151517;
+    border: 1px solid #2a2a2e;
+    border-radius: 12px;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.restaurant-pagina .restaurant:hover {
+    border-color: #b42d3c;
+    background-color: #1e1517;
+}
+
+.restaurant-pagina .restaurant-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.restaurant-pagina .imageblok {
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    overflow: hidden;
+    background-color: #b42d3c;
+    border-radius: 8px;
+}
+
+.restaurant-pagina .imageblok img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.restaurant-pagina .restaurant h3 {
+    flex: 1;
+    font-size: 25px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.restaurant-pagina .Teamnamen {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid #2a2a2e;
+}
+
+.restaurant-pagina .Teamnamen .teamcode {
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #e0707f;
+}
+
+.restaurant-pagina .lid-rij {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding: 10px 12px;
+    background-color: #1d1d20;
+    border-radius: 8px;
+    font-size: 20px;
+}
+
+.restaurant-pagina .bewerkbaar {
+    cursor: text;
+}
+
+.restaurant-pagina .bewerkbaar:hover {
+    border-bottom: 2px solid #b42d3c;
+}
+
+.restaurant-pagina .bewerk-input {
+    width: 100%;
+    padding: 4px 8px;
+    background: #1a1013;
+    border: 1px solid #b42d3c;
+    border-radius: 6px;
+    color: inherit;
+    font: inherit;
+}
+
+.restaurant-pagina .melding {
+    padding: 30px;
+    text-align: center;
+    color: #e0707f;
+}
+
+.opslaanbutton{
+    display: block;
+    margin: 20px auto 0;
+}
+
+@media (max-width: 600px) {
+    .restaurant-pagina main {
+        padding: 28px 16px 48px;
+    }
+
+    .restaurant-pagina #Koptekst h1 {
+        font-size: 28px;
+    }
+}

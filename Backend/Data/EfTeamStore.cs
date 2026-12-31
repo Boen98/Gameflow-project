@@ -308,4 +308,31 @@ public async Task<TeamLid?> AddLid(int teamid)
         await _db.SaveChangesAsync();
         return true;
     }
+    public async Task<bool> SlaTeamOp(int teamId, string teamnaam, List<PutTeamRequest.Lid> leden)
+    {
+        
+        var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamId);
+
+        if (team is null)
+        {
+            return false;
+        }
+
+        team.Teamnaam = teamnaam;
+
+        foreach (var lid in team.Leden)
+        {
+            var nieuw = leden.FirstOrDefault(l => l.Id == lid.Id);
+
+            if (nieuw is not null)
+            {
+                lid.Naam = nieuw.Naam.Trim();
+            }
+        }
+
+        team.AantalInrichtingWijzigingen++;
+
+        await _db.SaveChangesAsync();
+        return true;
+    }
 }
