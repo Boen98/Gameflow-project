@@ -31,7 +31,7 @@ public class StartsituatieTests
         public Task<Team?> AddTeam(int id) => Task.FromResult(AddTeamResultaat);
         public Task<TeamLid?> AddLid(int teamid) => Task.FromResult(AddLidResultaat);
         public Task<bool> DeleteTeam(int id) => Task.FromResult(DeleteTeamResultaat);
-        public Task<bool> DeleteLid(int teamId, int lidId) => Task.FromResult(DeleteLidResultaat);
+        public Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid) => Task.FromResult(VerwijderLidResultaat.NietGevonden);
         public Task<bool> LeaveTeam(int teamId, string userId) => Task.FromResult(LeaveTeamResultaat);
         public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
         public Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam) => Task.FromResult(true);
@@ -62,11 +62,13 @@ public class StartsituatieTests
     {
         public GameSessie GameSessieOmTerugTeGeven { get; set; } = new GameSessie();
         public List<Ronde> RondesOmTerugTeGeven { get; set; } = new List<Ronde>();
+        public List<GameSessieOverzicht> OverzichtOmTerugTeGeven { get; set; } = new List<GameSessieOverzicht>();
 
         public Task<GameSessie> PostGameSessie(int startSituatieTijd, int aantalIngesteldeRondes, int tijdVoorRondesInMinuten, int ingesteldeAantalTeams, int ingesteldeAantalSpelersPerTeam, List<DateTimeOffset> startdatums) => Task.FromResult(new GameSessie());
         public Task<GameSessie> GetGameSessie(int gameSessieId) => Task.FromResult(GameSessieOmTerugTeGeven);
         public Task<GameSessie> StartGameSessie(GameSessie gamesessie) => Task.FromResult(gamesessie);
         public Task<List<Ronde>> GetRondes(int gameSessieId) => Task.FromResult(RondesOmTerugTeGeven);
+        public Task<List<GameSessieOverzicht>> GetGameSessies() => Task.FromResult(OverzichtOmTerugTeGeven);
     }
 
     private class FakeVraagStore : IVraagStore

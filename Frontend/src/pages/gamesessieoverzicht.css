@@ -1,0 +1,62 @@
+.gamesessie-overzicht {
+    --achtergrond: #0f0f10;
+    --kaart: #151517;
+    --kaart-rand: #26262a;
+    --tekst: #ffffff;
+    --tekst-zacht: #a0a0a8;
+    --accent: #b82a3d;
+    --accent-hover: #d03449;
+
+    position: fixed;
+    inset: 0;
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 4rem max(1.5rem, calc((100vw - 1100px) / 2));
+    background: var(--achtergrond);
+    color: var(--tekst);
+    font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+    text-align: left;
+}
+
+.gamesessie-overzicht h1 {
+    margin: 0 0 2rem;
+    color: var(--tekst);
+}
+
+.sessie-kaart {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    background: var(--kaart);
+    border: 1px solid var(--kaart-rand);
+    border-radius: 12px;
+}
+
+.sessie-stats h2 {
+    margin: 0 0 0.5rem;
+    color: var(--tekst);
+    font-size: 1.25rem;
+}
+
+.sessie-stats p {
+    margin: 0.2rem 0;
+    color: var(--tekst-zacht);
+}
+
+.sessie-knop {
+    padding: 0.6rem 1.25rem;
+    background: var(--accent);
+    color: var(--tekst);
+    border-radius: 999px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+
+.sessie-knop:hover {
+    background: var(--accent-hover);
+}

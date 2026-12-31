@@ -217,23 +217,27 @@ public async Task<Team?> AddTeam(int gamesessieid)
 
         await ZetRestauranttype(teamId, willekeurigType);
     }
-    public async Task<bool> DeleteLid(int teamid, int lidid)
-{
-    var team = await _db.teams
-        .Include(t => t.Leden)
-        .FirstOrDefaultAsync(t => t.Id == teamid);
-
-    var lid = team?.Leden.FirstOrDefault(l => l.Id == lidid);
-
-    if (lid is null)
+    public async Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid)
     {
-        return false;
+        var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamid);
+
+        var lid = team?.Leden.FirstOrDefault(l => l.Id == lidid);
+
+        if (team is null || lid is null)
+        {
+            return VerwijderLidResultaat.NietGevonden;
+        }
+
+        if (team.Leden.Count <= 1)
+        {
+            return VerwijderLidResultaat.LaatsteLid;
+        }
+
+        _db.Remove(lid);
+        await _db.SaveChangesAsync();
+        return VerwijderLidResultaat.Verwijderd;
     }
 
-    _db.Remove(lid);
-    await _db.SaveChangesAsync();
-    return true;
-}
 public async Task<TeamLid?> AddLid(int teamid)
 {
     var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamid);

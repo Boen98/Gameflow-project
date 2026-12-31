@@ -248,7 +248,8 @@ public class unitTests
 
             private class FakeTeamStore : ITeamStore
     {
-        public List<Team> TeamsOmTerugTegeven { get; set; } = new List<Team>();
+      public List<Team> TeamsOmTerugTegeven { get; set; } = new List<Team>();
+      public VerwijderLidResultaat ResultaatOmTerugTeGeven { get; set; } = VerwijderLidResultaat.NietGevonden;
 
         public Task<List<Team>> Post(int aantalTeams, int aantalLeden, int gamesessieid) => Task.FromResult(new List<Team>());
 
@@ -263,9 +264,9 @@ public class unitTests
         public Task VulStartsituatieAan(int teamId) => Task.CompletedTask;
         public Task<Team?> AddTeam(int id) => Task.FromResult<Team?>(null);
         public Task<TeamLid?> AddLid(int teamid) => Task.FromResult<TeamLid?>(null);
-        public Task<bool> DeleteLid(int teamId, int lidId) => Task.FromResult(false);
         public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
         public Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam) => Task.FromResult(true);
+         public Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid) => Task.FromResult(ResultaatOmTerugTeGeven);
     }
     
         [Fact]
@@ -306,4 +307,34 @@ public void Ronde2_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
          Assert.IsType<Ok<List<Team>>>(teams);
 
     }
+    [Fact]
+public async Task VerwijderLid_LaatsteLid_GeeftConflict()
+{
+    var store = new FakeTeamStore { ResultaatOmTerugTeGeven = VerwijderLidResultaat.LaatsteLid };
+
+    var result = await DeleteLidHandler.Handle(1, 2, store);
+
+    Assert.IsType<Conflict<string>>(result); 
 }
+
+[Fact]
+public async Task VerwijderLid_NietGevonden_GeeftNotFound()
+{
+    var store = new FakeTeamStore { ResultaatOmTerugTeGeven = VerwijderLidResultaat.NietGevonden };
+
+    var result = await DeleteLidHandler.Handle(1, 2, store);
+
+    Assert.IsType<NotFound>(result);
+}
+
+[Fact]
+public async Task VerwijderLid_Verwijderd_GeeftNoContent()
+{
+    var store = new FakeTeamStore { ResultaatOmTerugTeGeven = VerwijderLidResultaat.Verwijderd };
+
+    var result = await DeleteLidHandler.Handle(1, 2, store);
+
+    Assert.IsType<NoContent>(result);
+}
+}
+

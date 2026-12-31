@@ -8,6 +8,7 @@ public interface IGameSessieStore
         int ingesteldeAantalSpelersPerTeam,
         List<DateTimeOffset> startdatums);
 
+    Task<List<GameSessieOverzicht>> GetGameSessies();
     Task<GameSessie> GetGameSessie(int gameSessieId);
 
     Task<GameSessie> StartGameSessie(GameSessie gamesessie);

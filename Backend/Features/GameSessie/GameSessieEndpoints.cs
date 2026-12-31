@@ -6,6 +6,7 @@ public static class GameSessieEndpoints
 
         gameSessies.MapPostGameSessieEndpoint();
         gameSessies.MapPostStartGameSessieEndpoint();
+        gameSessies.MapGetGameSessiesEndpoint();
         return gameSessies;
     }
 }

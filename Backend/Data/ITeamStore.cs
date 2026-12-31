@@ -18,7 +18,7 @@ public interface ITeamStore
 
    Task<Team?> AddTeam(int gamesessieid);
 
-   Task<bool> DeleteLid(int teamid, int lidid);
+   Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid);
    
    Task<TeamLid?> AddLid(int teamid);
 
