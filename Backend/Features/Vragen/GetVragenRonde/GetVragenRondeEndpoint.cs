@@ -4,7 +4,7 @@ public static class GetVragenRondeEndpoint
         this IEndpointRouteBuilder app)
     {
         return app.MapGet(
-            "/vragen/ronde/{rondeNummer}",
+            "/vragen",
             GetVragenRondeHandler.Handle)
             .RequireAuthorization("canManageGameSessions");
     }

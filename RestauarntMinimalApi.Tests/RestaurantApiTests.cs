@@ -484,7 +484,8 @@ public class unitTests
 
             private class FakeTeamStore : ITeamStore
     {
-        public List<Team> TeamsOmTerugTegeven { get; set; } = new List<Team>();
+      public List<Team> TeamsOmTerugTegeven { get; set; } = new List<Team>();
+      public VerwijderLidResultaat ResultaatOmTerugTeGeven { get; set; } = VerwijderLidResultaat.NietGevonden;
 
         public Task<List<Team>> Post(int aantalTeams, int aantalLeden, int gamesessieid) => Task.FromResult(new List<Team>());
 
@@ -498,6 +499,11 @@ public class unitTests
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
         public Task VulStartsituatieAan(int teamId) => Task.CompletedTask;
         public Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId) => throw new NotSupportedException();
+        public Task<Team?> AddTeam(int id) => Task.FromResult<Team?>(null);
+        public Task<TeamLid?> AddLid(int teamid) => Task.FromResult<TeamLid?>(null);
+        public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
+        public Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam) => Task.FromResult(true);
+        public Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid) => Task.FromResult(ResultaatOmTerugTeGeven);
     }
     
         [Fact]
@@ -523,6 +529,32 @@ public void Ronde2_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
     Assert.All(vragen, v => Assert.True(v.Min < v.Max));
 }
 
+    [Fact]
+    public void Ronde3_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
+    {
+        var vragen = VraagSeeder.MaakRonde3();
+
+        Assert.Equal(6, vragen.Count);
+        Assert.All(vragen, v => Assert.Equal(3, v.RondeNummer));
+        Assert.Equal(3, vragen.Select(v => v.Categorie).Distinct().Count());
+        Assert.All(vragen.GroupBy(v => v.Categorie), groep => Assert.Equal(2, groep.Count()));
+        Assert.Equal(6, vragen.Select(v => v.Beslissing).Distinct().Count());
+        Assert.All(vragen, v => Assert.True(v.Min < v.Max));
+    }
+
+    [Fact]
+    public void Ronde3_HeeftAndereTekstenEnHogereMaximaDanRonde2()
+    {
+        var ronde2 = VraagSeeder.MaakRonde2();
+
+        Assert.All(VraagSeeder.MaakRonde3(), vraag =>
+        {
+            var vorige = ronde2.Single(v => v.Beslissing == vraag.Beslissing);
+            Assert.NotEqual(vorige.Tekst, vraag.Tekst);
+            Assert.True(vraag.Max > vorige.Max);
+        });
+    }
+
 
     [Fact]
      public async Task GeefEenLegeLijstTerugAlsErGeenTeamsZijn()
@@ -538,4 +570,34 @@ public void Ronde2_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
          Assert.IsType<Ok<List<Team>>>(teams);
 
     }
+    [Fact]
+public async Task VerwijderLid_LaatsteLid_GeeftConflict()
+{
+    var store = new FakeTeamStore { ResultaatOmTerugTeGeven = VerwijderLidResultaat.LaatsteLid };
+
+    var result = await DeleteLidHandler.Handle(1, 2, store);
+
+    Assert.IsType<Conflict<string>>(result); 
 }
+
+[Fact]
+public async Task VerwijderLid_NietGevonden_GeeftNotFound()
+{
+    var store = new FakeTeamStore { ResultaatOmTerugTeGeven = VerwijderLidResultaat.NietGevonden };
+
+    var result = await DeleteLidHandler.Handle(1, 2, store);
+
+    Assert.IsType<NotFound>(result);
+}
+
+[Fact]
+public async Task VerwijderLid_Verwijderd_GeeftNoContent()
+{
+    var store = new FakeTeamStore { ResultaatOmTerugTeGeven = VerwijderLidResultaat.Verwijderd };
+
+    var result = await DeleteLidHandler.Handle(1, 2, store);
+
+    Assert.IsType<NoContent>(result);
+}
+}
+

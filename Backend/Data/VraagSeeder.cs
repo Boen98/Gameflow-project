@@ -8,7 +8,7 @@ public static class VraagSeeder
     {
         await SeedRonde1(db);
         await SeedRonde2(db);
-
+        await SeedRonde3(db);
     }
     public static async Task SeedRonde1(GameFlowDb db)
     {
@@ -169,6 +169,88 @@ public static List<Vraag> MaakRonde2()
             return;
         }
         await db.vragen.AddRangeAsync(MaakRonde2());
+        await db.SaveChangesAsync();
+    }
+
+    public static List<Vraag> MaakRonde3()
+{
+    return new List<Vraag>
+    {
+        // Financieel
+        new Vraag
+        {
+            Tekst = "Het pand naast je restaurant komt vrij. Uitbreiden is een grote gok: je geeft het geld nu uit, zonder zekerheid dat je het terugverdient. Hoeveel euro investeer je?",
+            Categorie = VraagCategorie.Financieel,
+            RondeNummer = 3,
+            Beslissing = Beslissing.Investering,
+            Min = 0m,
+            Max = 10000m
+        },
+
+        // Financieel
+        new Vraag
+        {
+            Tekst = "Een groot evenement in de buurt kan veel extra gasten opleveren, maar je betaalt het loon ook als ze wegblijven. Hoeveel medewerkers plan je in?",
+            Categorie = VraagCategorie.Financieel,
+            RondeNummer = 3,
+            Beslissing = Beslissing.Personeel,
+            Min = 1m,
+            Max = 20m
+        },
+
+        // Marketing
+        new Vraag
+        {
+            Tekst = "Een bekende foodvlogger wil je restaurant laten zien, maar vraagt daar flink geld voor. Hoeveel euro steek je deze ronde in marketing?",
+            Categorie = VraagCategorie.Marketing,
+            RondeNummer = 3,
+            Beslissing = Beslissing.Marketingbudget,
+            Min = 0m,
+            Max = 3000m
+        },
+
+        // Marketing
+        new Vraag
+        {
+            Tekst = "Een nieuwe concurrent lokt gasten met lage prijzen. Ga je mee omlaag of kies je juist voor een exclusieve uitstraling? Bepaal de prijs van een hoofdgerecht. (in euro's)",
+            Categorie = VraagCategorie.Marketing,
+            RondeNummer = 3,
+            Beslissing = Beslissing.Menuprijs,
+            Min = 8m,
+            Max = 60m
+        },
+
+        // Duurzaamheid
+        new Vraag
+        {
+            Tekst = "Je wilt een officieel duurzaamheidskeurmerk halen, maar de eisen zijn streng en kosten veel geld. Hoeveel euro trek je hiervoor uit?",
+            Categorie = VraagCategorie.Duurzaamheid,
+            RondeNummer = 3,
+            Beslissing = Beslissing.Duurzaamheidsbudget,
+            Min = 0m,
+            Max = 4000m
+        },
+
+        // Duurzaamheid
+        new Vraag
+        {
+            Tekst = "Je kunt overstappen op biologische ingrediënten. Koop je te weinig in, dan moet je gasten teleurstellen. Hoeveel euro reserveer je voor de inkoop?",
+            Categorie = VraagCategorie.Duurzaamheid,
+            RondeNummer = 3,
+            Beslissing = Beslissing.Inkoopbudget,
+            Min = 250m,
+            Max = 7500m
+        }
+    };
+}
+    public static async Task SeedRonde3(GameFlowDb db)
+    {
+        //controleren voor ronde 3 vragen of die er zijn
+        if (await db.vragen.AnyAsync(v => v.RondeNummer == 3))
+        {
+            return;
+        }
+        await db.vragen.AddRangeAsync(MaakRonde3());
         await db.SaveChangesAsync();
     }
 }

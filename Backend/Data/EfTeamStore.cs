@@ -60,6 +60,37 @@ public class EfTeamStore : ITeamStore
     return teams;
     }
 }
+public async Task<Team?> AddTeam(int gamesessieid)
+{
+    var teams = await _db.teams.Where(t => t.GameSessieId == gamesessieid).Include(t => t.Leden).ToListAsync();
+
+    if (teams.Count == 0) return null;
+
+    int aantalLeden = teams.First().Leden.Count;
+
+    string code;
+    do
+    {
+        code = GenereerRandomCode();
+    }
+    while (await _db.teams.AnyAsync(t => t.Teamcode == code));
+
+    var team = new Team
+    {
+        Teamnaam = $"Restaurant {teams.Count + 2}",
+        Teamcode = code,
+        Afbeelding = "",
+        Alt = "",
+        GameSessieId = gamesessieid,
+        Leden = Enumerable.Range(1, aantalLeden)
+            .Select(j => new TeamLid { Naam = $"naam {j}", UserID = null })
+            .ToList()
+    };
+
+    _db.teams.Add(team);
+    await _db.SaveChangesAsync();
+    return team;
+}
     public async Task<Team?> GetTeam(int id)
     {
 
@@ -77,6 +108,13 @@ public class EfTeamStore : ITeamStore
         var team = await _db.teams.FirstOrDefaultAsync(team => team.Id == teamid);
 
         if (team is null)
+        {
+            return false;
+        }
+
+    var aantalInSessie = await _db.teams.CountAsync(t => t.GameSessieId == team.GameSessieId);
+
+    if (aantalInSessie <= 1)
         {
             return false;
         }
@@ -179,6 +217,47 @@ public class EfTeamStore : ITeamStore
 
         await ZetRestauranttype(teamId, willekeurigType);
     }
+    public async Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid)
+    {
+        var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamid);
+
+        var lid = team?.Leden.FirstOrDefault(l => l.Id == lidid);
+
+        if (team is null || lid is null)
+        {
+            return VerwijderLidResultaat.NietGevonden;
+        }
+
+        if (team.Leden.Count <= 1)
+        {
+            return VerwijderLidResultaat.LaatsteLid;
+        }
+
+        _db.Remove(lid);
+        await _db.SaveChangesAsync();
+        return VerwijderLidResultaat.Verwijderd;
+    }
+
+public async Task<TeamLid?> AddLid(int teamid)
+{
+    var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamid);
+
+    if (team is null)
+    {
+        return null;
+    }
+
+    var lid = new TeamLid
+    {
+        Naam = $"Naam { team.Leden.Count + 1}",
+        TeamId = team.Id
+    };
+
+    _db.Add(lid);
+    await _db.SaveChangesAsync();
+    return lid;
+}
+
 
     public async Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId)
     {
@@ -307,6 +386,28 @@ public class EfTeamStore : ITeamStore
 
         await _db.SaveChangesAsync();
 
+        return true;
+    }
+
+    public async Task<bool> WijzigTeamnaamAsync(int teamId, string naam)
+    {
+        var team = await _db.teams.FirstOrDefaultAsync(t => t.Id == teamId);
+        if (team is null) return false;
+
+        team.Teamnaam = naam;
+        await _db.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam)
+    {
+        var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamId);
+
+        var lid = team?.Leden.FirstOrDefault(l => l.Id == lidId);
+        if (lid is null) return false;
+
+        lid.Naam = naam;
+        await _db.SaveChangesAsync();
         return true;
     }
 }

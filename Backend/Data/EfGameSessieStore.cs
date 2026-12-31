@@ -50,4 +50,9 @@ public async Task<GameSessie> PostGameSessie(int startSituatieTijd,int aantalIng
     {
     return await _db.rondes.Where(r => r.GameSessieId == gameSessieId).ToListAsync();
     }
+
+    public async Task<List<GameSessieOverzicht>> GetGameSessies()
+    {
+       return await _db.gameSessies.OrderByDescending(g => g.GameSessieId).Select(g => new GameSessieOverzicht( g.GameSessieId, g.GameStatus,g.AantalIngesteldeRondes)).ToListAsync();
+    }
 }

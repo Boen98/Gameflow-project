@@ -15,5 +15,16 @@ public interface ITeamStore
    Task<bool> LeaveTeam(int teamId, string userId);
 
    Task VulStartsituatieAan(int teamId);
+
    Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId);
+
+   Task<Team?> AddTeam(int gamesessieid);
+
+   Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid);
+
+   Task<TeamLid?> AddLid(int teamid);
+
+   Task<bool> WijzigTeamnaamAsync(int teamId, string naam);
+
+   Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam);
 }

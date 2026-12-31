@@ -1,0 +1,1 @@
+public record GameSessieOverzicht(int Id, string Status, int AantalRondes);

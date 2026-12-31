@@ -13,6 +13,7 @@ public class EfVraagStore : IVraagStore
     {
         return await _db.vragen
             .Where(v => v.RondeNummer == rondeNummer)
+            .OrderBy(v => v.Id)
             .ToListAsync();
     }
 }
