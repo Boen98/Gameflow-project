@@ -208,14 +208,6 @@ async function slaAntwoordenOp() {
     }
 
 
-    async function terugNaarDashboard() {
-        const opgeslagen = await slaAntwoordenOp();
-
-        if (opgeslagen) {
-            navigate("/speler");
-        }
-    }
-
     async function rondAf() {
         if (!teamId || !ronde?.rondeNummer) {
             return;
@@ -274,13 +266,6 @@ async function slaAntwoordenOp() {
     if (bezig) {
         return (
             <main className="vragenpagina">
-                <button
-                    type="button"
-                    className="dashboard-terug-knop"
-                    onClick={() => navigate("/speler")}
-                >
-                    ← Terug naar dashboard
-                </button>
 
                 <p>Vragen laden...</p>
             </main>
@@ -290,13 +275,6 @@ async function slaAntwoordenOp() {
     if (foutmelding) {
         return (
             <main className="vragenpagina">
-                <button
-                    type="button"
-                    className="dashboard-terug-knop"
-                    onClick={() => navigate("/speler")}
-                >
-                    ← Terug naar dashboard
-                </button>
 
                 <p role="alert">{foutmelding}</p>
             </main>
@@ -306,13 +284,6 @@ async function slaAntwoordenOp() {
     if (ronde?.status === "NogNietGestart") {
         return (
             <main className="vragenpagina">
-                <button
-                    type="button"
-                    className="dashboard-terug-knop"
-                    onClick={() => navigate("/speler")}
-                >
-                    ← Terug naar dashboard
-                </button>
 
                 <h1>Ronde {ronde.rondeNummer}</h1>
 
@@ -327,14 +298,6 @@ async function slaAntwoordenOp() {
     if (ronde?.status === "Afgesloten") {
         return (
             <main className="vragenpagina">
-                <button
-                    type="button"
-                    className="dashboard-terug-knop"
-                    onClick={() => navigate("/speler")}
-                >
-                    ← Terug naar dashboard
-                </button>
-
                 <h1>Ronde {ronde.rondeNummer}</h1>
 
                 <p>
@@ -348,13 +311,6 @@ async function slaAntwoordenOp() {
     if (ronde?.status === "Klaar") {
         return (
             <main className="vragenpagina">
-                <button
-                    type="button"
-                    className="dashboard-terug-knop"
-                    onClick={() => navigate("/speler")}
-                >
-                    ← Terug naar dashboard
-                </button>
 
                 <p>Alle rondes zijn gespeeld.</p>
             </main>
@@ -363,14 +319,6 @@ async function slaAntwoordenOp() {
 
     return (
         <main className="vragenpagina">
-            <button
-                type="button"
-                className="dashboard-terug-knop"
-                onClick={terugNaarDashboard}
-                disabled={opslaanBezig || afrondenBezig}
-            >
-                ← Terug naar dashboard
-            </button>
 
             <h1>Ronde {ronde?.rondeNummer}</h1>
 

@@ -130,29 +130,6 @@ export default function DashboardPagina() {
         haalDashboardOp();
     }, []);
 
-    // Uitloggen.
-    async function uitloggen() {
-        setActieBezig(true);
-        setFoutmelding("");
-
-        try {
-            const response = await fetch(apiUrl + "/auth/logout", {
-                method: "POST",
-                credentials: "include",
-            });
-
-            if (!response.ok) {
-                throw new Error("Uitloggen is mislukt.");
-            }
-
-            navigate("/", { replace: true });
-        } catch (error) {
-            setFoutmelding(error.message);
-        } finally {
-            setActieBezig(false);
-        }
-    }
-
     // Gamesessie verlaten.
     async function gamesessieVerlaten() {
         if (teamId === null || teamId === undefined) {
@@ -290,7 +267,6 @@ export default function DashboardPagina() {
 
     return (
         <main className="dashboard-pagina">
-             <button type="button" className="dashboard-actie"onClick={() => navigate(`/speler/team/${teamId}`)} disabled={actieBezig || bezig || !teamId}> Restaurant inrichten</button>
             <header className="dashboard-header">
                 <div>
                     <p className="dashboard-boventitel">
@@ -319,15 +295,6 @@ export default function DashboardPagina() {
                             disabled={actieBezig || bezig}
                         >
                             Gamesessie verlaten
-                        </button>
-
-                        <button
-                            type="button"
-                            className="dashboard-actie dashboard-actie--uitloggen"
-                            onClick={uitloggen}
-                            disabled={actieBezig}
-                        >
-                            Uitloggen
                         </button>
                     </div>
                 </div>
