@@ -70,6 +70,8 @@ public class GameFlowDb : IdentityDbContext<User>
          {
             resultaat.HasOne(r => r.RondeVoortgang).WithOne()
                 .HasForeignKey<Ronderesultaat>(r => r.RondeVoortgangId);
+            resultaat.HasOne<Restauranttype>().WithMany()
+                .HasForeignKey(r => r.RestauranttypeId).OnDelete(DeleteBehavior.Restrict);
             resultaat.Property(r => r.Omzet).HasPrecision(18, 2);
             resultaat.Property(r => r.Kosten).HasPrecision(18, 2);
             resultaat.Property(r => r.Winst).HasPrecision(18, 2);

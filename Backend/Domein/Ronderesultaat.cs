@@ -3,6 +3,8 @@ public class Ronderesultaat
     public int Id { get; set; }
     public int RondeVoortgangId { get; set; }
     public TeamRondeVoortgang RondeVoortgang { get; set; } = null!;
+    // Het type dat voor de berekening is gebruikt. Oudere resultaten hebben dit nog niet opgeslagen.
+    public int? RestauranttypeId { get; set; }
     public decimal Omzet { get; set; }
     public decimal Kosten { get; set; }
     public decimal Winst { get; set; }

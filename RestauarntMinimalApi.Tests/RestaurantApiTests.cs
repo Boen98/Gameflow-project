@@ -201,6 +201,66 @@ public class unitTests
         Assert.Equal(3, await db.ronderesultaten.CountAsync());
     }
 
+    [Fact]
+    public async Task BerekenTeamRonde_ZonderTimerBewaartEnHergebruiktHetGeloteRestauranttype()
+    {
+        var opties = new DbContextOptionsBuilder<GameFlowDb>().UseInMemoryDatabase(Guid.NewGuid().ToString()).Options;
+        await using var db = new GameFlowDb(opties);
+        await RestauranttypeSeeder.SeedAsync(db);
+        await VraagSeeder.seedAsync(db);
+        var ronde1 = new Ronde { Nummer = 1 };
+        var ronde2 = new Ronde { Nummer = 2, IsAfgesloten = true };
+        var ronde3 = new Ronde { Nummer = 3, IsAfgesloten = true };
+        var sessie = new GameSessie
+        {
+            StartSituatieTijd = 0,
+            GestartOp = DateTime.UnixEpoch,
+            Rondes = [ronde1, ronde2, ronde3]
+        };
+        db.gameSessies.Add(sessie);
+        await db.SaveChangesAsync();
+        var team = new Team { Teamcode = "TEST", GameSessieId = sessie.GameSessieId };
+        db.teams.Add(team);
+        await db.SaveChangesAsync();
+
+        var store = new EfTeamStore(db);
+        // Zonder timer wordt er tijdens de open ronde nog geen type gekozen of resultaat opgeslagen.
+        await store.VulStartsituatieAan(team.Id);
+        await Assert.ThrowsAsync<InvalidOperationException>(() => store.BerekenTeamRonde(team.Id, ronde1.Id));
+        Assert.Null((await db.teams.AsNoTracking().SingleAsync()).RestauranttypeId);
+        Assert.Empty(await db.ronderesultaten.ToListAsync());
+        ronde1.IsAfgesloten = true;
+        await db.SaveChangesAsync();
+
+        var eerste = await store.BerekenTeamRonde(team.Id, ronde1.Id);
+        var gelootType = await db.Restauranttypes.SingleAsync(type => type.Id == eerste.RestauranttypeId);
+        Assert.Equal(0m, eerste.Score);
+        Assert.Equal(gelootType.Startbudget + eerste.Winst, eerste.Cash);
+        Assert.Equal(eerste.AantalKlanten * Simulatie.BerekenMenuprijzen(gelootType.Prijs).Laag, eerste.Omzet);
+
+        // Een nieuwe aanvraag leest het bewaarde type terug en neemt het ook mee naar ronde 2.
+        await using var controleDb = new GameFlowDb(opties);
+        var nieuweStore = new EfTeamStore(controleDb);
+        var herhaald = await nieuweStore.BerekenTeamRonde(team.Id, ronde1.Id);
+        var tweede = await nieuweStore.BerekenTeamRonde(team.Id, ronde2.Id);
+        Assert.Equal(eerste.Id, herhaald.Id);
+        Assert.Equal(gelootType.Id, herhaald.RestauranttypeId);
+        Assert.Equal(gelootType.Id, tweede.RestauranttypeId);
+        Assert.Equal(eerste.Cash + tweede.Winst, tweede.Cash);
+        Assert.Equal(0m, tweede.Score);
+        Assert.Equal(2, await controleDb.ronderesultaten.CountAsync());
+        Assert.Null((await controleDb.teams.AsNoTracking().SingleAsync()).RestauranttypeId);
+
+        // Een latere handmatige keuze geldt voor volgende rondes. De eerdere uitslagen blijven bewaard.
+        team.RestauranttypeId = await db.Restauranttypes.Where(type => type.Id != gelootType.Id)
+            .Select(type => type.Id).FirstAsync();
+        await db.SaveChangesAsync();
+        var derde = await nieuweStore.BerekenTeamRonde(team.Id, ronde3.Id);
+        Assert.Equal(team.RestauranttypeId, derde.RestauranttypeId);
+        Assert.Equal(tweede.Cash + derde.Winst, derde.Cash);
+        Assert.Equal(gelootType.Id, (await nieuweStore.BerekenTeamRonde(team.Id, ronde1.Id)).RestauranttypeId);
+    }
+
     private static async Task<(Team Team, Ronde Ronde)> MaakTeamEnEersteRonde(
         GameFlowDb db, bool ingeleverd, bool prijsBeantwoord)
     {

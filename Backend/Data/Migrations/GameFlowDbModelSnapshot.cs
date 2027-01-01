@@ -306,6 +306,9 @@ namespace RestauarntMinimalApi.Data.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("RestauranttypeId")
+                        .HasColumnType("int");
+
                     b.Property<int>("RondeVoortgangId")
                         .HasColumnType("int");
 
@@ -318,6 +321,8 @@ namespace RestauarntMinimalApi.Data.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("RestauranttypeId");
 
                     b.HasIndex("RondeVoortgangId")
                         .IsUnique();
@@ -608,6 +613,11 @@ namespace RestauarntMinimalApi.Data.Migrations
 
             modelBuilder.Entity("Ronderesultaat", b =>
                 {
+                    b.HasOne("Restauranttype", null)
+                        .WithMany()
+                        .HasForeignKey("RestauranttypeId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("TeamRondeVoortgang", "RondeVoortgang")
                         .WithOne()
                         .HasForeignKey("Ronderesultaat", "RondeVoortgangId")
