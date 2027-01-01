@@ -267,7 +267,6 @@ export default function DashboardPagina() {
 
     return (
         <main className="dashboard-pagina">
-             <button type="button" className="dashboard-actie"onClick={() => navigate(`/speler/team/${teamId}`)} disabled={actieBezig || bezig || !teamId}> Restaurant inrichten</button>
             <header className="dashboard-header">
                 <div>
                     <p className="dashboard-boventitel">
