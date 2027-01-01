@@ -9,6 +9,7 @@ public static class VraagSeeder
         await SeedRonde1(db);
         await SeedRonde2(db);
         await SeedRonde3(db);
+        await SeedRonde4(db);
     }
     public static async Task SeedRonde1(GameFlowDb db)
     {
@@ -253,4 +254,80 @@ public static List<Vraag> MaakRonde2()
         await db.vragen.AddRangeAsync(MaakRonde3());
         await db.SaveChangesAsync();
     }
+    public static List<Vraag> MaakRonde4()
+{
+    return new List<Vraag>
+    {
+        // Financieel
+        new Vraag
+        {
+            Tekst = "Voor het laatste stadsweekend kun je je keuken grondig vernieuwen. Hoeveel euro investeer je, en hoeveel geld wil je in kas houden voor de eindstand?",
+            Categorie = VraagCategorie.Financieel,
+            RondeNummer = 4,
+            Beslissing = Beslissing.Investering,
+            Min = 0m,
+            Max = 15000m
+        },
+        new Vraag
+        {
+            Tekst = "Op de slotavond komen veel groepen tegelijk eten. Extra personeel helpt om gasten sneller te bedienen, maar verhoogt je loonkosten. Hoeveel medewerkers plan je per dienst in?",
+            Categorie = VraagCategorie.Financieel,
+            RondeNummer = 4,
+            Beslissing = Beslissing.Personeel,
+            Min = 1m,
+            Max = 25m
+        },
+
+        // Marketing
+        new Vraag
+        {
+            Tekst = "De stad deelt een restaurantgids uit voor het slotweekend. Je kunt extra zichtbaarheid inkopen om nog één keer meer gasten te bereiken. Hoeveel euro besteed je aan marketing?",
+            Categorie = VraagCategorie.Marketing,
+            RondeNummer = 4,
+            Beslissing = Beslissing.Marketingbudget,
+            Min = 0m,
+            Max = 4000m
+        },
+        new Vraag
+        {
+            Tekst = "Voor het slotweekend bied je een speciaal hoofdgerecht aan. Met een lage prijs bereik je meer gasten, terwijl een hoge prijs per verkocht gerecht meer oplevert. Welke prijs kies je?",
+            Categorie = VraagCategorie.Marketing,
+            RondeNummer = 4,
+            Beslissing = Beslissing.Menuprijs,
+            Min = 8m,
+            Max = 60m
+        },
+
+        // Duurzaamheid
+        new Vraag
+        {
+            Tekst = "Je kunt op de slotavond voedseloverschotten doneren en herbruikbare verpakkingen inzetten. Hoeveel euro reserveer je voor duurzaamheid in deze laatste ronde?",
+            Categorie = VraagCategorie.Duurzaamheid,
+            RondeNummer = 4,
+            Beslissing = Beslissing.Duurzaamheidsbudget,
+            Min = 0m,
+            Max = 6000m
+        },
+        new Vraag
+        {
+            Tekst = "Voor het slotmenu verwacht je veel bestellingen. Koop je te weinig in, dan moet je gasten teleurstellen. Koop je te veel in, dan houd je na afloop voorraad over. Hoeveel euro reserveer je voor de inkoop?",
+            Categorie = VraagCategorie.Duurzaamheid,
+            RondeNummer = 4,
+            Beslissing = Beslissing.Inkoopbudget,
+            Min = 250m,
+            Max = 10000m
+        }
+    };
+}
+
+public static async Task SeedRonde4(GameFlowDb db)
+{
+    if (await db.vragen.AnyAsync(v => v.RondeNummer == 4))
+    {
+        return;
+    }
+
+    await db.vragen.AddRangeAsync(MaakRonde4());
+    await db.SaveChangesAsync();
+}
 }

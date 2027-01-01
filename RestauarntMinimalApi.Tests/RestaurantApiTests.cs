@@ -604,6 +604,19 @@ public void Ronde2_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
     }
 
     [Fact]
+    public void Ronde4_HeeftZesVragen_TweePerCategorie_ElkeBeslissingEenKeer()
+    {
+        var vragen = VraagSeeder.MaakRonde4();
+
+        Assert.Equal(6, vragen.Count);
+        Assert.All(vragen, v => Assert.Equal(4, v.RondeNummer));
+        Assert.Equal(3, vragen.Select(v => v.Categorie).Distinct().Count());
+        Assert.All(vragen.GroupBy(v => v.Categorie), groep => Assert.Equal(2, groep.Count()));
+        Assert.Equal(6, vragen.Select(v => v.Beslissing).Distinct().Count());
+        Assert.All(vragen, v => Assert.True(v.Min < v.Max));
+    }
+
+    [Fact]
     public void Ronde3_HeeftAndereTekstenEnHogereMaximaDanRonde2()
     {
         var ronde2 = VraagSeeder.MaakRonde2();
