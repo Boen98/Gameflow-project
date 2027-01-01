@@ -1,0 +1,123 @@
+.gameflow-layout {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    min-height: 100vh;
+    background: #0f0f10;
+}
+
+.gameflow-inhoud {
+    min-width: 0;
+}
+
+.gameflow-zijbalk {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 1.25rem 0.75rem;
+    background: #b91c1c;
+}
+
+.gameflow-zijbalk a {
+    display: block;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.4rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gameflow-zijbalk a:hover,
+.gameflow-zijbalk a[aria-current="page"] {
+    background: #7f1d1d;
+}
+
+.gameflow-zijbalk a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.gameflow-inhoud .gamesessie-overzicht {
+    position: static;
+    min-height: 100vh;
+    padding: 2rem clamp(1rem, 3vw, 3rem);
+}
+
+@media (max-width: 700px) {
+    .gameflow-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gameflow-zijbalk {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        min-height: 0;
+        padding: 0.75rem;
+    }
+}.gameflow-layout {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 1fr);
+    min-height: 100vh;
+    background: #0f0f10;
+}
+
+.gameflow-inhoud {
+    min-width: 0;
+}
+
+.gameflow-zijbalk {
+    position: sticky;
+    top: 0;
+    align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 1.25rem 0.75rem;
+    background: #b91c1c;
+}
+
+.gameflow-zijbalk a {
+    display: block;
+    padding: 0.65rem 0.8rem;
+    border-radius: 0.4rem;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.gameflow-zijbalk a:hover,
+.gameflow-zijbalk a[aria-current="page"] {
+    background: #7f1d1d;
+}
+
+.gameflow-zijbalk a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+.gameflow-inhoud .gamesessie-overzicht {
+    position: static;
+    min-height: 100vh;
+    padding: 2rem clamp(1rem, 3vw, 3rem);
+}
+
+@media (max-width: 700px) {
+    .gameflow-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .gameflow-zijbalk {
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        min-height: 0;
+        padding: 0.75rem;
+    }
+}

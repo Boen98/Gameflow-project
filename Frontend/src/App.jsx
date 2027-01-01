@@ -1,30 +1,32 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, Route, Routes } from "react-router";
-import { haalBestemmingOp } from "./account";
+import { Navigate, Route, Routes } from "react-router";
+import { bepaalBestemming, haalAccountOp } from "./account";
 
-import JoinTeamPagina from "./pages/JoinTeamPagina";
+import Navigatiebalk from "./pages/Navigatiebalk";
 import LoginPagina from "./pages/LoginPagina";
+import JoinTeamPagina from "./pages/JoinTeamPagina";
 import RegistratiePagina from "./pages/RegistratiePagina";
-import Testpagina from "./pages/testpagina";
 import GameSessieAanmakenPagina from "./pages/GameSessieAanmakenPagina";
-import StartSituatiePagina from "./pages/StartSituatiePagina";
-import VragenRondePagina from "./pages/VragenRondePagina";
+import GameSessieOverzichtPagina from "./pages/GameSessieOverzichtPagina";
 import TeambeheerPagina from "./pages/TeambeheerPagina";
 import DashboardPagina from "./pages/DashboardPagina";
-import GameSessieOverzichtPagina from "./pages/GameSessieOverzichtPagina";
 import TeamRestaurantPagina from "./pages/TeamRestaurantPagina";
+import StartSituatiePagina from "./pages/StartSituatiePagina";
+import VragenRondePagina from "./pages/VragenRondePagina";
+import RanglijstPagina from "./pages/RanglijstPagina";
+import Testpagina from "./pages/testpagina";
 
 function BeschermdePagina({ pad, children }) {
-    const [bestemming, setBestemming] = useState(null);
+    const [account, setAccount] = useState(undefined);
     const [fout, setFout] = useState(false);
 
     useEffect(() => {
         let actief = true;
 
-        haalBestemmingOp()
-            .then((route) => {
+        haalAccountOp()
+            .then((gegevens) => {
                 if (actief) {
-                    setBestemming(route);
+                    setAccount(gegevens);
                 }
             })
             .catch(() => {
@@ -47,24 +49,36 @@ function BeschermdePagina({ pad, children }) {
         );
     }
 
-    if (bestemming === null) {
+    if (account === undefined) {
         return <p role="status">Aanmelding controleren…</p>;
     }
+
+    const bestemming = bepaalBestemming(account);
 
     if (bestemming !== pad) {
         return <Navigate to={bestemming} replace />;
     }
 
-    return children;
+    if (pad === "/join") {
+        return children;
+    }
+
+    return (
+        <div className="gameflow-layout">
+            <Navigatiebalk
+                isAdmin={pad === "/admin"}
+                teamId={account.teamId}
+            />
+
+            <div className="gameflow-inhoud">{children}</div>
+        </div>
+    );
 }
 
 export default function App() {
     return (
         <Routes>
-            <Route
-                path="/"
-                element={<LoginPagina />}
-            />
+            <Route path="/" element={<LoginPagina />} />
 
             <Route
                 path="/join"
@@ -79,14 +93,7 @@ export default function App() {
                 path="/admin"
                 element={
                     <BeschermdePagina key="admin" pad="/admin">
-                        <>
-                            <Link to="/admin/gamesessies">
-                                Gamesessie aanmaken
-                            </Link>
-                            <Link to="/admin/gamesessies/overzicht">Alle gamesessies</Link>
-
-                            <RegistratiePagina />
-                        </>
+                        <RegistratiePagina />
                     </BeschermdePagina>
                 }
             />
@@ -94,8 +101,35 @@ export default function App() {
             <Route
                 path="/admin/gamesessies"
                 element={
-                    <BeschermdePagina key="gamesessies" pad="/admin">
+                    <BeschermdePagina key="gamesessie-aanmaken" pad="/admin">
                         <GameSessieAanmakenPagina />
+                    </BeschermdePagina>
+                }
+            />
+
+            <Route
+                path="/admin/gamesessies/overzicht"
+                element={
+                    <BeschermdePagina key="gamesessie-overzicht" pad="/admin">
+                        <GameSessieOverzichtPagina />
+                    </BeschermdePagina>
+                }
+            />
+
+            <Route
+                path="/admin/gamesessies/:id/teams"
+                element={
+                    <BeschermdePagina key="teambeheer" pad="/admin">
+                        <TeambeheerPagina />
+                    </BeschermdePagina>
+                }
+            />
+
+            <Route
+                path="/admin/ranglijst"
+                element={
+                    <BeschermdePagina key="admin-ranglijst" pad="/admin">
+                        <RanglijstPagina />
                     </BeschermdePagina>
                 }
             />
@@ -105,6 +139,15 @@ export default function App() {
                 element={
                     <BeschermdePagina key="speler" pad="/speler">
                         <DashboardPagina />
+                    </BeschermdePagina>
+                }
+            />
+
+            <Route
+                path="/speler/team/:id"
+                element={
+                    <BeschermdePagina key="teamrestaurant" pad="/speler">
+                        <TeamRestaurantPagina />
                     </BeschermdePagina>
                 }
             />
@@ -128,6 +171,15 @@ export default function App() {
             />
 
             <Route
+                path="/speler/ranglijst"
+                element={
+                    <BeschermdePagina key="speler-ranglijst" pad="/speler">
+                        <RanglijstPagina />
+                    </BeschermdePagina>
+                }
+            />
+
+            <Route
                 path="/test"
                 element={
                     <BeschermdePagina key="test" pad="/speler">
@@ -136,39 +188,7 @@ export default function App() {
                 }
             />
 
-            <Route
-                path="*"
-                element={<Navigate to="/" replace />}
-      />
-
-      <Route
-    path="/admin/gamesessies/:id/teams"
-    element={
-        <BeschermdePagina key="teambeheer" pad="/admin">
-            <TeambeheerPagina />
-        </BeschermdePagina>
-    }
-      />
-
-      <Route
-    path="/admin/gamesessies/overzicht"
-    element={
-        <BeschermdePagina key="gamesessie-overzicht" pad="/admin">
-            <GameSessieOverzichtPagina />
-        </BeschermdePagina>
-    }
-/>
-
-<Route
-    path="/speler/team/:id"
-    element={
-        <BeschermdePagina key="teamrestaurant" pad="/speler">
-            <TeamRestaurantPagina />
-        </BeschermdePagina>
-    }
-/>
+            <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-
-        
     );
 }

@@ -1,31 +1,50 @@
 export const apiUrl = "http://localhost:5104";
 
-export async function haalBestemmingOp() {
+export async function haalAccountOp() {
     const antwoord = await fetch(apiUrl + "/auth/me", {
         credentials: "include",
         cache: "no-store",
     });
 
     if (antwoord.status === 401) {
-        return "/";
+        return null;
     }
 
     if (!antwoord.ok) {
         throw new Error("Accountgegevens ophalen mislukt.");
     }
 
-    const { isAdmin, isSpeler, teamId } = await antwoord.json();
+    return antwoord.json();
+}
 
-    // Admin krijgt altijd voorrang
-    if (isAdmin) {
+export function bepaalBestemming(account) {
+    if (account === null) {
+        return "/";
+    }
+
+    if (account.isAdmin) {
         return "/admin";
     }
 
-    // Speler moet bij een team horen
-    if (isSpeler && teamId !== null && teamId !== undefined) {
+    if (account.isSpeler && account.teamId != null) {
         return "/speler";
     }
 
-    // Account zonder team
     return "/join";
+}
+
+export async function haalBestemmingOp() {
+    const account = await haalAccountOp();
+    return bepaalBestemming(account);
+}
+
+export async function logUit() {
+    const response = await fetch(apiUrl + "/auth/logout", {
+        method: "POST",
+        credentials: "include",
+    });
+
+    if (!response.ok) {
+        throw new Error("Uitloggen is mislukt.");
+    }
 }
