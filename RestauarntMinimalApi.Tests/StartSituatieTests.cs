@@ -36,7 +36,7 @@ public class StartsituatieTests
         public Task<bool> LeaveTeam(int teamId, string userId) => Task.FromResult(LeaveTeamResultaat);
         public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
         public Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam) => Task.FromResult(true);
-
+        public Task<bool> SlaTeamOp(int id, string naam, List<PutTeamRequest.Lid> leden) => Task.FromResult(true);
         public Task VulStartsituatieAan(int teamId)
         {
             AantalKeerAutomatischIngevuld++;

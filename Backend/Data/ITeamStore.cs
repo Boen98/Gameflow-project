@@ -27,4 +27,5 @@ public interface ITeamStore
    Task<bool> WijzigTeamnaamAsync(int teamId, string naam);
 
    Task<bool> WijzigLidnaamAsync(int teamId, int lidId, string naam);
-}
+   Task<bool> SlaTeamOp(int teamId, string teamnaam, List<PutTeamRequest.Lid> leden);
+} 

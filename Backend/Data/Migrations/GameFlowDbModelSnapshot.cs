@@ -338,6 +338,9 @@ namespace RestauarntMinimalApi.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("AantalInrichtingWijzigingen")
+                        .HasColumnType("int");
+
                     b.Property<string>("Afbeelding")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

@@ -273,6 +273,11 @@
     background: transparent;
 }
 
+.lidtoevoegenbutton{   
+     display: block;
+    margin: 20px auto 0;
+}
+
 @media (max-width: 600px) {
     .teambeheer-pagina main {
         padding: 28px 16px 48px;
