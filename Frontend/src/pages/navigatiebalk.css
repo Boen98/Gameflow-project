@@ -11,34 +11,83 @@
 
 .gameflow-zijbalk {
     position: sticky;
-    top: 0;
+    top: 0.75rem;
     align-self: start;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    min-height: 100vh;
     box-sizing: border-box;
+    height: calc(100vh - 1.5rem);
+    height: calc(100dvh - 1.5rem);
+    overflow-y: auto;
+    margin: 0.75rem;
     padding: 1.25rem 0.75rem;
-    background: #b91c1c;
+    border: 1px solid #57202a;
+    border-radius: 10px;
+    background: #140e10;
+    color: #f5f5f5;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.gameflow-zijbalk a,
+.gameflow-uitlogknop {
+    display: block;
+    box-sizing: border-box;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #57202a;
+    border-radius: 0.4rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .gameflow-zijbalk a {
-    display: block;
-    padding: 0.65rem 0.8rem;
-    border-radius: 0.4rem;
-    color: #fff;
-    font-weight: 600;
     text-decoration: none;
 }
 
-.gameflow-zijbalk a:hover,
-.gameflow-zijbalk a[aria-current="page"] {
-    background: #7f1d1d;
+.gameflow-zijbalk a[aria-current="page"],
+.gameflow-zijbalk a:active,
+.gameflow-uitlogknop:not(:disabled):active {
+    border-color: #b91c1c;
+    background-color: rgba(185, 28, 28, 0.15);
 }
 
-.gameflow-zijbalk a:focus-visible {
+@media (hover: hover) {
+    .gameflow-zijbalk a:hover,
+    .gameflow-uitlogknop:not(:disabled):hover {
+        border-color: #b91c1c;
+        background-color: rgba(185, 28, 28, 0.15);
+    }
+}
+
+.gameflow-zijbalk :is(a, button):focus-visible {
+    border-color: #b91c1c;
+    background-color: rgba(185, 28, 28, 0.15);
     outline: 2px solid #fff;
     outline-offset: 2px;
+}
+
+.gameflow-zijbalk__onderaan {
+    margin-top: auto;
+    padding-top: 1rem;
+}
+
+.gameflow-zijbalk__onderaan p {
+    margin: 0 0 0.5rem;
+    font-size: 0.875rem;
+}
+
+.gameflow-uitlogknop {
+    width: 100%;
+    cursor: pointer;
+}
+
+.gameflow-uitlogknop:disabled {
+    opacity: 0.7;
+    cursor: wait;
 }
 
 .gameflow-inhoud .gamesessie-overzicht {
@@ -56,68 +105,18 @@
         position: static;
         flex-direction: row;
         flex-wrap: wrap;
-        min-height: 0;
+        align-items: center;
+        height: auto;
         padding: 0.75rem;
     }
-}.gameflow-layout {
-    display: grid;
-    grid-template-columns: 14rem minmax(0, 1fr);
-    min-height: 100vh;
-    background: #0f0f10;
-}
 
-.gameflow-inhoud {
-    min-width: 0;
-}
-
-.gameflow-zijbalk {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: 0.4rem;
-    min-height: 100vh;
-    box-sizing: border-box;
-    padding: 1.25rem 0.75rem;
-    background: #b91c1c;
-}
-
-.gameflow-zijbalk a {
-    display: block;
-    padding: 0.65rem 0.8rem;
-    border-radius: 0.4rem;
-    color: #fff;
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.gameflow-zijbalk a:hover,
-.gameflow-zijbalk a[aria-current="page"] {
-    background: #7f1d1d;
-}
-
-.gameflow-zijbalk a:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-}
-
-.gameflow-inhoud .gamesessie-overzicht {
-    position: static;
-    min-height: 100vh;
-    padding: 2rem clamp(1rem, 3vw, 3rem);
-}
-
-@media (max-width: 700px) {
-    .gameflow-layout {
-        grid-template-columns: minmax(0, 1fr);
+    .gameflow-zijbalk__onderaan {
+        margin-top: 0;
+        margin-left: auto;
+        padding-top: 0;
     }
 
-    .gameflow-zijbalk {
-        position: static;
-        flex-direction: row;
-        flex-wrap: wrap;
-        min-height: 0;
-        padding: 0.75rem;
+    .gameflow-uitlogknop {
+        width: auto;
     }
 }

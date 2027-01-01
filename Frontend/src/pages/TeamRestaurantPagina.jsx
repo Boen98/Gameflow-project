@@ -81,7 +81,7 @@ useEffect(() => {
             <main>
                 <header id="Koptekst">
                     <div>
-                        <h1>Mijn restaurant</h1>
+                        <h1>Mijn team</h1>
                         <p>{gestart ? "De teamnaam staat vast, de ledennamen kun je nog aanpassen." :"Klik op een naam om deze aan te passen."}</p>
                     </div>
                 </header>
