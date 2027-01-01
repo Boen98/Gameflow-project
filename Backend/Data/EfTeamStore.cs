@@ -206,17 +206,19 @@ public async Task<Team?> AddTeam(int gamesessieid)
             return;
         }
 
-        var restauranttypeIds = await _db.Restauranttypes.Select(restauranttype => restauranttype.Id).ToListAsync();
-
-        if (restauranttypeIds.Count == 0)
+        var willekeurigType = await KiesWillekeurigRestauranttypeId();
+        if (willekeurigType is int restauranttypeId)
         {
-            return;
+            await ZetRestauranttype(teamId, restauranttypeId);
         }
-
-        var willekeurigType = restauranttypeIds[Random.Shared.Next(restauranttypeIds.Count)];
-
-        await ZetRestauranttype(teamId, willekeurigType);
     }
+
+    private async Task<int?> KiesWillekeurigRestauranttypeId()
+    {
+        var restauranttypeIds = await _db.Restauranttypes.Select(type => type.Id).ToListAsync();
+        return restauranttypeIds.Count == 0 ? null : restauranttypeIds[Random.Shared.Next(restauranttypeIds.Count)];
+    }
+
     public async Task<VerwijderLidResultaat> DeleteLid(int teamid, int lidid)
     {
         var team = await _db.teams.Include(t => t.Leden).FirstOrDefaultAsync(t => t.Id == teamid);
@@ -258,6 +260,120 @@ public async Task<TeamLid?> AddLid(int teamid)
     return lid;
 }
 
+
+    public async Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId)
+    {
+        // Gebruik dezelfde lock als bij opslaan en indienen, zodat de antwoorden en de voortgang bij elkaar passen.
+        bool gebruiktSqlServer = _db.Database.IsSqlServer();
+        await using var transactie = gebruiktSqlServer && _db.Database.CurrentTransaction is null
+            ? await _db.Database.BeginTransactionAsync()
+            : null;
+        if (gebruiktSqlServer && !await TeamRondeLock.VergrendelAsync(_db, teamId, rondeId))
+        {
+            throw new InvalidOperationException("De teamronde kon niet worden vergrendeld voor de berekening.");
+        }
+
+        var resultatenVanTeam = _db.ronderesultaten.AsNoTracking()
+            .Where(resultaat => resultaat.RondeVoortgang.TeamId == teamId);
+
+        // Geef bij een herhaalde aanroep hetzelfde resultaat terug, inclusief het oorspronkelijke tijdstip.
+        var bestaandResultaat = await resultatenVanTeam
+            .SingleOrDefaultAsync(resultaat => resultaat.RondeVoortgang.RondeId == rondeId);
+        if (bestaandResultaat is not null)
+        {
+            return bestaandResultaat;
+        }
+
+        var team = await _db.teams.AsNoTracking().SingleOrDefaultAsync(t => t.Id == teamId)
+            ?? throw new InvalidOperationException("Het team bestaat niet.");
+        var rondesVanSessie = _db.rondes.AsNoTracking().Where(r => r.GameSessieId == team.GameSessieId);
+        var ronde = await rondesVanSessie.SingleOrDefaultAsync(r => r.Id == rondeId)
+            ?? throw new InvalidOperationException("De ronde hoort niet bij de gamesessie van het team.");
+        var voortgang = await _db.teamRondeVoortgangen
+            .SingleOrDefaultAsync(v => v.TeamId == teamId && v.RondeId == rondeId)
+            ?? new TeamRondeVoortgang { TeamId = teamId, RondeId = rondeId };
+
+        // Wacht met de nulscore zolang het team de ronde nog kan indienen.
+        if (!voortgang.IsAfgerond && !ronde.IsAfgesloten)
+        {
+            throw new InvalidOperationException("De ronde is nog open en het team heeft nog niet ingeleverd.");
+        }
+
+        Ronderesultaat? vorigResultaat = null;
+        if (ronde.Nummer > 1)
+        {
+            var vorigeRondeIds = rondesVanSessie.Where(r => r.Nummer == ronde.Nummer - 1).Select(r => r.Id);
+            vorigResultaat = await resultatenVanTeam.SingleOrDefaultAsync(
+                resultaat => vorigeRondeIds.Contains(resultaat.RondeVoortgang.RondeId))
+                ?? throw new InvalidOperationException("Bereken eerst het resultaat van de vorige ronde.");
+        }
+
+        if (team.RestauranttypeId is null)
+        {
+            await VulStartsituatieAan(teamId);
+            team = await _db.teams.AsNoTracking().SingleAsync(t => t.Id == teamId);
+        }
+
+        var restauranttypeId = team.RestauranttypeId;
+        if (restauranttypeId is null && ronde.IsAfgesloten)
+        {
+            // Zonder startsituatietimer kiest de startsituatie niets. Bij afsluiten loten we alleen voor de berekening.
+            // Bewaar het type in het resultaat, zodat het team zelf kan kiezen en we de volgende ronde niet opnieuw loten.
+            restauranttypeId = vorigResultaat?.RestauranttypeId ?? await KiesWillekeurigRestauranttypeId();
+        }
+
+        var restauranttype = await _db.Restauranttypes.AsNoTracking()
+            .SingleOrDefaultAsync(type => type.Id == restauranttypeId)
+            ?? throw new InvalidOperationException("Het team heeft nog geen restauranttype.");
+
+        // Een team waarvoor we alleen bij de berekening een type kiezen, telt als niet-ingeleverd.
+        bool isIngeleverd = voortgang.IsAfgerond && team.RestauranttypeId.HasValue;
+        var beslissingen = await LeesRondeBeslissingen(teamId, ronde, restauranttype, isIngeleverd);
+        var resultaat = Ronderesultaat.Bereken(restauranttype, vorigResultaat, beslissingen,
+            ScoreNormen.WinstnormVoor(restauranttype.Naam), isIngeleverd, DateTime.UtcNow);
+
+        // EF slaat een eventuele nieuwe voortgang en het resultaat samen op. IsAfgerond blijft de indienstatus.
+        resultaat.RondeVoortgang = voortgang;
+        resultaat.RestauranttypeId = restauranttype.Id;
+        _db.ronderesultaten.Add(resultaat);
+        await _db.SaveChangesAsync();
+
+        if (transactie is not null)
+        {
+            await transactie.CommitAsync();
+        }
+
+        return resultaat;
+    }
+
+    private async Task<(IReadOnlyList<(Beslissing Type, decimal Waarde)> Waarden, IReadOnlySet<Beslissing> LegeBeslissingen)>
+        LeesRondeBeslissingen(int teamId, Ronde ronde, Restauranttype restauranttype, bool isIngeleverd)
+    {
+        var rondesTotNu = _db.rondes.Where(r => r.GameSessieId == ronde.GameSessieId && r.Nummer <= ronde.Nummer);
+        var rondeNummers = rondesTotNu.Select(r => r.Nummer);
+        var vragen = await _db.vragen.AsNoTracking().Where(v => rondeNummers.Contains(v.RondeNummer)).ToListAsync();
+        var vraagIds = vragen.Select(v => v.Id).ToArray();
+        var antwoorden = await _db.teamAntwoorden.AsNoTracking()
+            .Where(a => a.TeamId == teamId && vraagIds.Contains(a.VraagId))
+            .ToDictionaryAsync(a => a.VraagId, a => a.Waarde);
+        var ingeleverdeRondes = await rondesTotNu
+            .Join(_db.teamRondeVoortgangen.Where(v => v.TeamId == teamId && v.IsAfgerond),
+                r => r.Id, v => v.RondeId, (r, v) => r.Nummer)
+            .ToListAsync();
+        decimal lageMenuprijs = Simulatie.BerekenMenuprijzen(restauranttype.Prijs).Laag;
+
+        // Neem per beslissing de laatste keer dat ze gevraagd werd. Zo blijft de waarde ook behouden als ze langer ontbreekt.
+        var vorigeWaarden = vragen.Where(v => v.RondeNummer < ronde.Nummer)
+            .GroupBy(v => v.Beslissing)
+            .Select(groep => groep.MaxBy(v => v.RondeNummer)!)
+            .ToDictionary(v => v.Beslissing, v => ingeleverdeRondes.Contains(v.RondeNummer)
+                && antwoorden.TryGetValue(v.Id, out decimal waarde)
+                ? waarde
+                : RondeBeslissingen.Minimumwaarde(v, lageMenuprijs));
+
+        return RondeBeslissingen.Bepaal(vragen.Where(v => v.RondeNummer == ronde.Nummer).ToList(),
+            antwoorden, vorigeWaarden, isIngeleverd, lageMenuprijs);
+    }
 
     public async Task<bool> LeaveTeam(int teamId, string userId)
     {

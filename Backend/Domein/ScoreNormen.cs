@@ -28,4 +28,15 @@ public static class ScoreNormen
     // Duurzaamheid gebruikt voorlopig een schaal van 0 tot 1.
     public const decimal DuurzaamheidNorm = 0.80m;
     public const decimal DuurzaamheidMaxPunten = 10m;
+
+    // Sluit aan bij de namen in RestauranttypeSeeder, ongeacht de database-id van het type.
+    internal static decimal WinstnormVoor(string restauranttype) => restauranttype switch
+    {
+        "Fast food restaurant" => WinstNormFastfood,
+        "Cafe" => WinstNormCafe,
+        "Bistro" => WinstNormBistro,
+        "Luxe restaurant" => WinstNormLuxeRestaurant,
+        "Foodtruck" => WinstNormFoodtruck,
+        _ => throw new InvalidOperationException($"Geen winstnorm ingesteld voor restauranttype '{restauranttype}'.")
+    };
 }
