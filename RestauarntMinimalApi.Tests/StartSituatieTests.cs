@@ -68,6 +68,7 @@ public class StartsituatieTests
 
         public Task<GameSessie> PostGameSessie(int startSituatieTijd, int aantalIngesteldeRondes, int tijdVoorRondesInMinuten, int ingesteldeAantalTeams, int ingesteldeAantalSpelersPerTeam, List<DateTimeOffset> startdatums) => Task.FromResult(new GameSessie());
         public Task<GameSessie> GetGameSessie(int gameSessieId) => Task.FromResult(GameSessieOmTerugTeGeven);
+        public Task<bool> DeleteGameSessie(int gameSessieId) => Task.FromResult(false);
         public Task<GameSessie> StartGameSessie(GameSessie gamesessie) => Task.FromResult(gamesessie);
         public Task<List<Ronde>> GetRondes(int gameSessieId) => Task.FromResult(RondesOmTerugTeGeven);
         public Task<List<GameSessieOverzicht>> GetGameSessies() => Task.FromResult(OverzichtOmTerugTeGeven);
