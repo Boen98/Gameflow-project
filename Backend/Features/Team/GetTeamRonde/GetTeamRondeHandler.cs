@@ -71,6 +71,11 @@ public static class GetTeamRondeHandler
         // Haal alle rondes van de gamesessie op.
         var rondes = await gameSessieStore.GetRondes(team.GameSessieId);
 
+        // Hiermee kan de pagina linken naar het resultaat van de laatst afgesloten ronde.
+        var laatstAfgeslotenRondeId = rondes
+        .Where(r => r.IsAfgesloten)
+        .MaxBy(r => r.Nummer)?.Id;
+    
         // Haal op welke rondes dit team heeft afgerond.
         var afgerondeRondeIds = await db.teamRondeVoortgangen
             .Where(v => v.TeamId == teamId && v.IsAfgerond)
@@ -88,7 +93,7 @@ public static class GetTeamRondeHandler
         // Als er geen beschikbare rondes meer zijn, is het team klaar.
         if (ronde is null)
         {
-            return Results.Ok(new { status = "Klaar" });
+            return Results.Ok(new { status = "Klaar", laatstAfgeslotenRondeId });
         }
 
         // Controleer of de geplande startdatum bereikt is.
@@ -103,7 +108,8 @@ public static class GetTeamRondeHandler
             {
                 status = "NogNietGestart",
                 rondeNummer = ronde.Nummer,
-                startdatum
+                startdatum,
+                laatstAfgeslotenRondeId
             });
         }
 
@@ -115,6 +121,7 @@ public static class GetTeamRondeHandler
             status = "Open",
             rondeNummer = ronde.Nummer,
             startdatum,
+            laatstAfgeslotenRondeId,
             vragen = vragen.OrderBy(v => v.Id).Select(v => new
             {
                 v.Id,

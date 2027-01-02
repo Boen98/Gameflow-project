@@ -307,4 +307,29 @@ public class StartsituatieTests
         Assert.IsType<ForbidHttpResult>(resultaat);
         Assert.Equal(0, teamStore.AantalKeerAutomatischIngevuld);
     }
+
+    [Fact]
+    public async Task Ronde_GeeftIdVanLaatstAfgeslotenRonde()
+    {
+        var teamStore = new FakeTeamStore { TeamOmTerugTeGeven = MaakTeam(2, "speler-1") };
+        var gameSessieStore = new FakeGameSessieStore
+        {
+            GameSessieOmTerugTeGeven = MaakGameSessie(2, DateTime.UtcNow.AddMinutes(-5)),
+            RondesOmTerugTeGeven =
+            [
+                new Ronde { Id = 22, GameSessieId = 1, Nummer = 2, IsAfgesloten = true },
+                new Ronde { Id = 31, GameSessieId = 1, Nummer = 1, IsAfgesloten = true },
+                new Ronde { Id = 23, GameSessieId = 1, Nummer = 3, GeplandeStartMoment = DateTime.UtcNow.AddDays(1) }
+            ]
+        };
+
+        using var db = MaakDb();
+        db.Restauranttypes.Add(new Restauranttype { Id = 2, Naam = "Cafe", Prijs = 10m });
+        await db.SaveChangesAsync();
+
+        var resultaat = await GetTeamRondeHandler.Handle(1, MaakSpeler("speler-1"), MaakUserManager("speler-1"), teamStore, gameSessieStore, new FakeVraagStore(), db);
+
+        var antwoord = Assert.IsAssignableFrom<IValueHttpResult>(resultaat).Value!;
+        Assert.Equal(22, antwoord.GetType().GetProperty("laatstAfgeslotenRondeId")!.GetValue(antwoord));
+    }
 }
