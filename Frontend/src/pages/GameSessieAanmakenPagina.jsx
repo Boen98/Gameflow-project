@@ -5,10 +5,11 @@ import { Link } from "react-router";
 
 export default function GameSessieAanmakenPagina() {
     const [aantalRondes, setAantalRondes] = useState(1);
-    const [gamesessieId, setGamesessieId] = useState(null); 
+    const [gamesessieId, setGamesessieId] = useState(null);
     const [gestart, setGestart] = useState(false);
     const [foutmelding, setFoutmelding] = useState("");
     const [succesmelding, setSuccesmelding] = useState("");
+    const [annulerenBezig, setAnnulerenBezig] = useState(false);
 
     async function maakGameSessie(event) {
         event.preventDefault();
@@ -60,11 +61,13 @@ export default function GameSessieAanmakenPagina() {
 
                 return;
             }
+
             const gamesessie = await antwoord.json();
             setGamesessieId(gamesessie.id);
 
         } catch (fout) {
             console.error(fout);
+
             if (fout instanceof RangeError) {
                 setFoutmelding("Een van de startdatums is ongeldig.");
             } else {
@@ -74,26 +77,77 @@ export default function GameSessieAanmakenPagina() {
     }
 
     async function startGameSessie() {
-    setFoutmelding("");
+        setFoutmelding("");
 
-    const antwoord = await fetch(apiUrl + `/gamesessies/${gamesessieId}/start`, {
-        method: "POST",
-        credentials: "include"
-    });
+        const antwoord = await fetch(apiUrl + `/gamesessies/${gamesessieId}/start`, {
+            method: "POST",
+            credentials: "include"
+        });
 
-    if (!antwoord.ok) {
-        const fout = await antwoord.json().catch(() => null);
-        setFoutmelding(
-            typeof fout === "string" ? fout : "De gamesessie kon niet worden gestart."
-        );
-        return;
+        if (!antwoord.ok) {
+            const fout = await antwoord.json().catch(() => null);
+
+            setFoutmelding(
+                typeof fout === "string" ? fout : "De gamesessie kon niet worden gestart."
+            );
+
+            return;
+        }
+
+        setGestart(true);
     }
-    setGestart(true);
-}
+
+    async function annuleerGameSessie() {
+        if (!window.confirm("Weet je zeker dat je deze gamesessie wilt verwijderen?")) {
+            return;
+        }
+
+        setFoutmelding("");
+        setSuccesmelding("");
+        setAnnulerenBezig(true);
+
+        try {
+            const antwoord = await fetch(
+                apiUrl + `/gamesessies/${gamesessieId}`,
+                {
+                    method: "DELETE",
+                    credentials: "include"
+                }
+            );
+
+            if (!antwoord.ok) {
+                const fout = await antwoord.json().catch(() => null);
+
+                setFoutmelding(
+                    fout?.message || "De gamesessie kon niet worden verwijderd."
+                );
+
+                return;
+            }
+
+            setGamesessieId(null);
+            setGestart(false);
+            setSuccesmelding("De gamesessie is verwijderd.");
+
+        } catch (fout) {
+            console.error(fout);
+            setFoutmelding("Verbinding met de server mislukt.");
+        } finally {
+            setAnnulerenBezig(false);
+        }
+    }
 
     return (
         <main className="gamesessie-pagina">
-        {gamesessieId && (<Link to={`/admin/gamesessies/${gamesessieId}/teams`} target="_blank"> Teams en teamcodes bekijken</Link>)}
+            {gamesessieId && (
+                <Link
+                    to={`/admin/gamesessies/${gamesessieId}/teams`}
+                    target="_blank"
+                >
+                    Teams en teamcodes bekijken
+                </Link>
+            )}
+
             <h1>Gamesessie aanmaken</h1>
 
             <form
@@ -201,8 +255,12 @@ export default function GameSessieAanmakenPagina() {
                     </div>
                 ))}
 
-
-                <button type="submit" disabled = {gamesessieId !==null}> Gamesessie aanmaken </button>
+                <button
+                    type="submit"
+                    disabled={gamesessieId !== null}
+                >
+                    Gamesessie aanmaken
+                </button>
 
                 {foutmelding && (
                     <p className="foutmelding" role="alert">
@@ -216,20 +274,39 @@ export default function GameSessieAanmakenPagina() {
                     </p>
                 )}
 
-                {/* Knop krijgt later een functie die hij oproept met setgamesessieId null en daarvoor een deletegamesessie endpoint*/}
-                {gamesessieId && !gestart &&(
-                <button type = "button" onClick={() => {setGamesessieId(null); setGestart(false);}}>Anuleer gamesessie</button>
+                {gamesessieId && !gestart && (
+                    <button
+                        type="button"
+                        onClick={annuleerGameSessie}
+                        disabled={annulerenBezig}
+                    >
+                        {annulerenBezig
+                            ? "Bezig met verwijderen..."
+                            : "Annuleer gamesessie"}
+                    </button>
                 )}
             </form>
-                
 
-     {gamesessieId && !gestart && (
-        <div className="GameSessie-start">
-            <p>GameSessie voor de teams: <strong>{gamesessieId}</strong></p>
-            <button type="button" onClick={startGameSessie}>Gamesessie starten </button>
-        </div>
-)}
-     {gestart && <p className="succesmelding-start" role="status">De gamesessie is gestart.</p>}
+            {gamesessieId && !gestart && (
+                <div className="GameSessie-start">
+                    <p>
+                        GameSessie voor de teams: <strong>{gamesessieId}</strong>
+                    </p>
+
+                    <button
+                        type="button"
+                        onClick={startGameSessie}
+                    >
+                        Gamesessie starten
+                    </button>
+                </div>
+            )}
+
+            {gestart && (
+                <p className="succesmelding-start" role="status">
+                    De gamesessie is gestart.
+                </p>
+            )}
         </main>
     );
 }

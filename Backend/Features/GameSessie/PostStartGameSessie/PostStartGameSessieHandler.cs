@@ -1,6 +1,10 @@
+using Microsoft.EntityFrameworkCore;
+
 public static class PostStartGameSessieHandler
 {
-    public static async Task<IResult> Handle (int id,IGameSessieStore store)
+    public static async Task<IResult> Handle(
+        int id,
+        IGameSessieStore store)
     {
         var gamesessie = await store.GetGameSessie(id);
 
@@ -14,7 +18,16 @@ public static class PostStartGameSessieHandler
             return Results.Conflict("Game sessie is al gestart");
         }
 
-        await store.StartGameSessie(gamesessie);
+        try
+        {
+            await store.StartGameSessie(gamesessie);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // De gamesessie is ondertussen verwijderd.
+            return Results.NotFound();
+        }
+
         return Results.Ok();
     }
 }
