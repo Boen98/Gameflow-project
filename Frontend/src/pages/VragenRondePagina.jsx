@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { apiUrl } from "../account";
 import "./vragenronde.css";
 import "./resultaat.css";
