@@ -29,6 +29,7 @@ public class StartsituatieTests
         public Task<(bool Gelukt, string Bericht)> JoinTeam(string teamCode, int gameCode, string userId) => Task.FromResult((false, "niet in de test"));
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
         public Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId) => throw new NotSupportedException();
+        public Task<RondeAfsluitResultaat> SluitRondeAf(int rondeId) => throw new NotSupportedException();
         public Task<Team?> AddTeam(int id) => Task.FromResult(AddTeamResultaat);
         public Task<TeamLid?> AddLid(int teamid) => Task.FromResult(AddLidResultaat);
         public Task<bool> DeleteTeam(int id) => Task.FromResult(DeleteTeamResultaat);

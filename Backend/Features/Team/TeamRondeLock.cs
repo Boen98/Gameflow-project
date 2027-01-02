@@ -4,10 +4,13 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 public static class TeamRondeLock
 {
-    public static async Task<bool> VergrendelAsync(
-        GameFlowDb db,
-        int teamId,
-        int rondeId)
+    public static Task<bool> VergrendelAsync(GameFlowDb db, int teamId, int rondeId) =>
+        VergrendelAsync(db, $"TeamRonde_{teamId}_{rondeId}");
+
+    public static Task<bool> VergrendelAfsluitingAsync(GameFlowDb db, int rondeId) =>
+        VergrendelAsync(db, $"RondeAfsluiten_{rondeId}");
+
+    private static async Task<bool> VergrendelAsync(GameFlowDb db, string lockNaam)
     {
         var transactie = db.Database.CurrentTransaction;
 
@@ -17,9 +20,6 @@ public static class TeamRondeLock
                 "Er moet eerst een database-transactie gestart worden."
             );
         }
-
-        // Iedere combinatie van team en ronde krijgt dezelfde lock.
-        var lockNaam = $"TeamRonde_{teamId}_{rondeId}";
 
         var connection = db.Database.GetDbConnection();
 

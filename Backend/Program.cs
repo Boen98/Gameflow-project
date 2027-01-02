@@ -61,6 +61,7 @@ app.MapGameSessiesEndpoints();
 app.MapUserEndpoints();
 app.MapRestauranttypeEndpoints();
 app.MapVragenEndpoints();
+app.MapPostRondeAfsluitenEndpoint();
 
 await DbSeeder.SeedAsync(app.Services);
 
