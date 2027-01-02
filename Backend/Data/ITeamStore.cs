@@ -17,6 +17,7 @@ public interface ITeamStore
    Task VulStartsituatieAan(int teamId);
 
    Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId);
+   Task<RondeAfsluitResultaat> SluitRondeAf(int rondeId);
 
    Task<Team?> AddTeam(int gamesessieid);
 

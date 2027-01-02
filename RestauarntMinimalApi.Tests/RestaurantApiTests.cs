@@ -559,6 +559,7 @@ public class unitTests
         public Task<bool> ZetRestauranttype(int teamId, int restauranttypeId) => Task.FromResult(true);
         public Task VulStartsituatieAan(int teamId) => Task.CompletedTask;
         public Task<Ronderesultaat> BerekenTeamRonde(int teamId, int rondeId) => throw new NotSupportedException();
+        public Task<RondeAfsluitResultaat> SluitRondeAf(int rondeId) => throw new NotSupportedException();
         public Task<Team?> AddTeam(int id) => Task.FromResult<Team?>(null);
         public Task<TeamLid?> AddLid(int teamid) => Task.FromResult<TeamLid?>(null);
         public Task<bool> WijzigTeamnaamAsync(int teamId, string naam) => Task.FromResult(true);
